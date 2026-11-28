@@ -1,3 +1,8 @@
+/* ArtiFile database-free demo server.
+ * Serves the real client files and an in-memory mock API on the same port.
+ * No PostgreSQL, Prisma, or external package is required.
+ */
+
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -10,6 +15,10 @@ const ADMIN_EMAIL = 'cultureandarts.alangilan@g.batstate-u.edu.ph';
 const ADMIN_PASSWORD = 'ChangeThisStrongPassword123!';
 const STUDENT_EMAIL = 'sample.student@g.batstate-u.edu.ph';
 const STUDENT_PASSWORD = 'SamplePass123!';
+
+/* ------------------------------------------------------------------ *
+ * Small helpers
+ * ------------------------------------------------------------------ */
 
 let sequence = 100;
 const nextId = (prefix) => `${prefix}${++sequence}`;
@@ -92,6 +101,10 @@ function clearSessionCookie(res) {
   res.setHeader('Set-Cookie', 'demo_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
 }
 
+/* ------------------------------------------------------------------ *
+ * In-memory data
+ * ------------------------------------------------------------------ */
+
 const culturalGroups = [
   { id: 'g1', name: 'BatStateU Ad Libitum Chorus', description: 'University chorale group.', isActive: true },
   { id: 'g2', name: 'BatStateU-TNEU Indak Yaman Dance Varsity', description: 'University dance varsity team.', isActive: true },
@@ -163,7 +176,7 @@ function addStudent(options) {
     id: nextId('profile'), userId, fullName: options.fullName,
     phone: options.phone || '09171234567',
     yearLevel: options.yearLevel || '1st Year',
-    program: options.program || 'Bachelor of Arts in Filipino',
+    program: options.program || 'BS Information Technology',
     campus: 'Alangilan Campus', academicYear: '2026-2027',
     srCode: options.srCode || null,
     culturalGroupId: culturalGroups[options.groupIndex || 0].id,
@@ -204,19 +217,17 @@ function addStudent(options) {
 }
 
 const sampleStudent = addStudent({
-  email: STUDENT_EMAIL, password: STUDENT_PASSWORD, fullName: 'Juan Dela Cruz',
-  program: 'Bachelor of Arts in Filipino', yearLevel: '1st Year', groupIndex: 0,
+  email: STUDENT_EMAIL, password: STUDENT_PASSWORD, fullName: 'John Monterey',
+  program: 'BS Information Technology', yearLevel: '1st Year', groupIndex: 0,
   status: 'PENDING', srCode: '22-00001', docs: { waiver: 'SUBMITTED' }
 });
 
 const seedStudents = [
-  { email: 'student@g.batstate-u.edu.ph', password: 'Student123!', name: 'Maria Santos', program: 'Bachelor of Science in Accountancy', year: '2nd Year', group: 1, status: 'ACCEPTED', docs: { waiver: 'ACCEPTED', parent_id: 'ACCEPTED', performer_profile: 'SUBMITTED' } },
-  { email: 'andres.bonifacio@g.batstate-u.edu.ph', name: 'Andres Bonifacio', program: 'Bachelor of Engineering', year: '3rd Year', group: 2, status: 'UNDER_REVIEW', docs: { waiver: 'UNDER_REVIEW', parent_id: 'SUBMITTED' } },
-  { email: 'corazon.aquino@g.batstate-u.edu.ph', name: 'Corazon Aquino', program: 'Bachelor of Education', year: '4th Year', group: 3, status: 'ACCEPTED', docs: { waiver: 'ACCEPTED', parent_id: 'ACCEPTED', performer_profile: 'ACCEPTED' } },
-  { email: 'jose.rizal@g.batstate-u.edu.ph', name: 'Jose Rizal', program: 'Bachelor of Science in Computer Science', year: '1st Year', group: 4, status: 'PENDING', docs: { waiver: 'REVISION_REQUIRED' } },
-  { email: 'melchora.aquino@g.batstate-u.edu.ph', name: 'Melchora Aquino', program: 'Bachelor of Arts in Communication', year: '2nd Year', group: 5, status: 'REJECTED', feedback: 'Did not meet the audition criteria.', docs: { waiver: 'REJECTED', parent_id: 'SUBMITTED' } },
-  { email: 'emilio.aguinaldo@g.batstate-u.edu.ph', name: 'Emilio Aguinaldo', program: 'Bachelor of Science in Nursing', year: '3rd Year', group: 6, status: 'PENDING', docs: {} },
-  { email: 'gregoria.dejesus@g.batstate-u.edu.ph', name: 'Gregoria de Jesus', program: 'Bachelor of Arts in History', year: '4th Year', group: 0, status: 'UNDER_REVIEW', docs: { waiver: 'SUBMITTED', parent_id: 'UNDER_REVIEW' } }
+  { email: 'charish.villanueva@g.batstate-u.edu.ph', password: 'Student123!', name: 'Charish Villanueva', program: 'BS Computer Science', year: '2nd Year', group: 1, status: 'ACCEPTED', docs: { waiver: 'ACCEPTED', parent_id: 'ACCEPTED', performer_profile: 'SUBMITTED' } },
+  { email: 'precious.navarro@g.batstate-u.edu.ph', name: 'Precious Navarro', program: 'BS Aerospace Engineering', year: '3rd Year', group: 2, status: 'UNDER_REVIEW', docs: { waiver: 'UNDER_REVIEW', parent_id: 'SUBMITTED' } },
+  { email: 'zed.monterey@g.batstate-u.edu.ph', name: 'Zed Monterey', program: 'BS Architecture', year: '4th Year', group: 3, status: 'ACCEPTED', docs: { waiver: 'ACCEPTED', parent_id: 'ACCEPTED', performer_profile: 'ACCEPTED' } },
+  { email: 'cha.vilanueva@g.batstate-u.edu.ph', name: 'Cha Vilanueva', program: 'BS Computer Science', year: '1st Year', group: 4, status: 'PENDING', docs: { waiver: 'REVISION_REQUIRED' } },
+  { email: 'adelline.navarro@g.batstate-u.edu.ph', name: 'Adelline Navarro', program: 'BS Information Technology', year: '2nd Year', group: 5, status: 'REJECTED', feedback: 'Did not meet the audition criteria.', docs: { waiver: 'REJECTED', parent_id: 'SUBMITTED' } }
 ];
 
 const seededAccounts = seedStudents.map((item) => addStudent({
@@ -226,7 +237,7 @@ const seededAccounts = seedStudents.map((item) => addStudent({
 }));
 
 notifications.push(
-  { id: nextId('notif'), userId: 'admin-1', title: 'New student registered', message: 'Juan Dela Cruz created a new ArtiFile account.', type: 'NEW_REGISTRATION', link: '/admin/applicants', isRead: false, createdAt: daysAgo(1) },
+  { id: nextId('notif'), userId: 'admin-1', title: 'New student registered', message: 'John Monterey created a new ArtiFile account.', type: 'NEW_REGISTRATION', link: '/admin/applicants', isRead: false, createdAt: daysAgo(1) },
   { id: nextId('notif'), userId: sampleStudent.user.id, title: 'Application received', message: 'Your application has been submitted and is awaiting review.', type: 'APPLICATION_STATUS', link: '/student/status', isRead: false, createdAt: daysAgo(2) },
   { id: nextId('notif'), userId: seededAccounts[0].user.id, title: 'Application accepted', message: 'Your post-audition requirement is now unlocked.', type: 'POST_AUDITION_UNLOCKED', link: '/student/requirements?category=POST_AUDITION', isRead: false, createdAt: daysAgo(3) }
 );
@@ -237,7 +248,7 @@ activityLogs.push(
 );
 
 /* ------------------------------------------------------------------ *
- *                         View builders
+ * View builders
  * ------------------------------------------------------------------ */
 
 function deriveStatus(application, docs) {
@@ -400,7 +411,7 @@ function notifyUser(userId, title, message, type, link) {
 }
 
 /* ------------------------------------------------------------------ *
- *                            Router
+ * Router
  * ------------------------------------------------------------------ */
 
 const routes = [];
@@ -414,7 +425,7 @@ function add(method, pattern, handler) {
   routes.push({ method, regex: new RegExp(`^${source}$`), keys, handler });
 }
 
-                      /* Health and authentication */
+/* Health and authentication */
 
 add('GET', '/api/health', (req, res) => json(res, 200, {
   success: true, message: 'ArtiFile API is running in demo mode.', timestamp: now(), environment: 'demo'
@@ -434,7 +445,7 @@ add('POST', '/api/auth/login', async (req, res) => {
     const namePart = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
     const created = addStudent({
       email, password: password || 'DemoPass123!', fullName: namePart,
-      program: 'Bachelor of Arts in Filipino', yearLevel: '1st Year', groupIndex: 0, status: 'PENDING'
+      program: 'BS Information Technology', yearLevel: '1st Year', groupIndex: 0, status: 'PENDING'
     });
     user = created.user;
     notifyAdmin('New student registered', `${namePart} (${email}) created a new ArtiFile account.`, 'NEW_REGISTRATION', '/admin/applicants');
@@ -475,7 +486,7 @@ add('POST', '/api/auth/register', async (req, res) => {
   const created = addStudent({
     email, password: String(data.password), fullName: String(data.fullName || email.split('@')[0]),
     phone: String(data.phone || '09171234567'),
-    program: String(data.program || 'Bachelor of Arts in Filipino'),
+    program: String(data.program || 'BS Information Technology'),
     yearLevel: String(data.yearLevel || '1st Year'),
     srCode: String(data.srCode || '') || null,
     groupIndex, status: 'PENDING', createdDaysAgo: 0, appliedDaysAgo: 0
