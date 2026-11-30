@@ -1,6 +1,5 @@
 {
-  "outputDirectory": "client",
-  "rewrites": [
-    { "source": "/((?!api/|css/|js/).*)", "destination": "/index.html" }
-  ]
+  "buildCommand": "echo 'Static frontend'",
+  "installCommand": "echo 'No install needed'",
+  "outputDirectory": "client"
 }
