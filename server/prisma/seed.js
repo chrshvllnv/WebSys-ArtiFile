@@ -61,22 +61,32 @@ const FORMS = [
 async function main() {
   console.log('Seeding ArtiFile database...');
 
-  const adminHash = await bcrypt.hash(env.seedAdminPassword, 12);
-  const admin = await prisma.user.upsert({
-    where: { email: env.seedAdminEmail },
-    update: {
-      passwordHash: adminHash,
-      role: 'ADMIN',
-      isActive: true
-    },
-    create: {
-      email: env.seedAdminEmail,
-      passwordHash: adminHash,
-      role: 'ADMIN',
-      isActive: true
-    }
+  let admin = await prisma.user.findUnique({
+    where: { email: env.seedAdminEmail }
   });
-  console.log(`Admin ready: ${admin.email}`);
+
+  if (admin) {
+    // Never overwrite a password that was changed with set-admin-password.
+    // Re-seeding only restores the admin role and active state.
+    admin = await prisma.user.update({
+      where: { id: admin.id },
+      data: { role: 'ADMIN', isActive: true }
+    });
+    console.log(`Admin already exists: ${admin.email} (password unchanged)`);
+  } else {
+    if (!env.seedAdminPassword) {
+      throw new Error('SEED_ADMIN_PASSWORD is required only to create the initial admin account.');
+    }
+    admin = await prisma.user.create({
+      data: {
+        email: env.seedAdminEmail,
+        passwordHash: await bcrypt.hash(env.seedAdminPassword, 12),
+        role: 'ADMIN',
+        isActive: true
+      }
+    });
+    console.log(`Admin created: ${admin.email}`);
+  }
 
   for (const name of CULTURAL_GROUPS) {
     await prisma.culturalGroup.upsert({

@@ -97,16 +97,10 @@ The real database-backed system is running now:
 ```text
 App:    http://localhost:5000
 Health: http://localhost:5000/api/health
-DB:     PostgreSQL 17.12 at 127.0.0.1:5433 / database "artifile"
+DB:     PostgreSQL 19.0 at 127.0.0.1:5432 / database "artifile"
 ```
 
-A pre-existing PostgreSQL 19 service occupies port 5432 with an unknown password, so ArtiFile uses an isolated PostgreSQL 17 cluster in:
-
-```text
-C:\Users\joeya\AppData\Local\Temp\opencode\artifile-pgdata
-```
-
-`run.ps1` starts that private cluster automatically if it is not already running. In this database-backed mode, every record is stored in PostgreSQL. An in-memory demo mode is also available when PostgreSQL is not configured.
+ArtiFile uses the local PostgreSQL 19 Windows service (`postgresql-x64-19`). Its connection string is stored in gitignored `server\.env`. In this database-backed mode, every record is stored in PostgreSQL. An in-memory demo mode is also available when PostgreSQL is not configured.
 
 Mock accounts are available on the sign-in page — click either account card to fill the form automatically:
 
@@ -214,26 +208,24 @@ REJECTED
 
 ## Phase 2 — Database and environment setup
 
-### 1. Install PostgreSQL
+### 1. PostgreSQL
 
-Install PostgreSQL 14+ locally. On this machine, PostgreSQL 17 was installed with winget. A pre-existing PostgreSQL 19 service already occupied port 5432 with an unknown password, so ArtiFile uses an isolated PostgreSQL 17 cluster on port 5433 instead.
+PostgreSQL 19 is installed on this laptop and runs as the `postgresql-x64-19` Windows service on port `5432`. ArtiFile connects to it using the credentials in `server\.env`.
 
-`run.ps1` handles this automatically. If you prefer to do it manually, initialize a private cluster and start it on port 5433:
+If the `artifile` database does not exist, create it with:
 
 ```powershell
-& 'C:\Program Files\PostgreSQL\17\bin\initdb.exe' -D "$env:TEMP\opencode\artifile-pgdata" -U postgres --auth=trust --encoding=UTF8 --no-locale
-& 'C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe' -D "$env:TEMP\opencode\artifile-pgdata" -o '-p 5433 -h 127.0.0.1' -l "$env:TEMP\opencode\artifile-pg.log" -w start
-& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -U postgres -h 127.0.0.1 -p 5433 -d postgres -c "CREATE DATABASE artifile;"
+& 'C:\Program Files\PostgreSQL\19\bin\psql.exe' -U postgres -h 127.0.0.1 -p 5432 -d postgres -c "CREATE DATABASE artifile;"
 ```
 
-If you already have a PostgreSQL instance you want to use, change `DATABASE_URL` in `server\.env` to match its host, port, user, password, and database name.
+`run.ps1` does this automatically. To use a different PostgreSQL instance, change `DATABASE_URL` in `server\.env` to match its host, port, user, password, and database name.
 
 ### 2. Configure the backend environment
 
 `server/.env` already exists for local development:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5433/artifile?schema=public"
+DATABASE_URL="postgresql://postgres:<password>@127.0.0.1:5432/artifile?schema=public"
 JWT_SECRET="replace_with_a_long_random_secret"
 JWT_EXPIRES_IN="7d"
 PORT=5000

@@ -20,7 +20,7 @@ const env = Object.freeze({
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5000',
   gsuiteDomain: (process.env.GSUITE_DOMAIN || '@g.batstate-u.edu.ph').toLowerCase(),
   seedAdminEmail: required('SEED_ADMIN_EMAIL').toLowerCase(),
-  seedAdminPassword: required('SEED_ADMIN_PASSWORD'),
+  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD || '',
   seedAdminName: required('SEED_ADMIN_NAME'),
   smtpHost: process.env.SMTP_HOST || '',
   smtpPort: Number(process.env.SMTP_PORT || '587'),

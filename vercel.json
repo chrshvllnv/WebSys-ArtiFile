@@ -1,0 +1,6 @@
+{
+  "outputDirectory": "client",
+  "rewrites": [
+    { "source": "/((?!api/|css/|js/).*)", "destination": "/index.html" }
+  ]
+}

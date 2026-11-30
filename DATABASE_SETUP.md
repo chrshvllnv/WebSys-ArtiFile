@@ -7,22 +7,16 @@ The system is currently running with:
 ```text
 App:    http://localhost:5000
 Health: http://localhost:5000/api/health
-DB:     PostgreSQL 17.12 at 127.0.0.1:5433, database "artifile"
+DB:     PostgreSQL 19.0 at 127.0.0.1:5432, database "artifile"
 ```
 
 ---
 
-## Why port 5433
+## Database location on this machine
 
-A pre-existing PostgreSQL 19 service was already listening on port `5432` and rejected the `postgres` password configured for this project. Stopping that service requires administrator rights, so ArtiFile uses an isolated PostgreSQL 17 cluster on port `5433`.
+ArtiFile uses the PostgreSQL 19 Windows service (`postgresql-x64-19`) installed on this laptop. It listens on the default port `5432`. The connection string, including the password, lives only in gitignored `server\.env`.
 
-The private cluster lives at:
-
-```text
-C:\Users\joeya\AppData\Local\Temp\opencode\artifile-pgdata
-```
-
-`run.ps1` starts it automatically if it is not running.
+`run.ps1` reads `DATABASE_URL` from `server\.env`. While port `5432` is listening, it connects to that service. If the configured port is ever free, the script can start an isolated private cluster as a fallback.
 
 ---
 
@@ -70,10 +64,10 @@ http://localhost:5000
 
 ## Database connection
 
-`server\.env` currently contains:
+`server\.env` contains the real password and is gitignored. Its structure is:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5433/artifile?schema=public"
+DATABASE_URL="postgresql://postgres:<password>@127.0.0.1:5432/artifile?schema=public"
 PORT=5000
 CLIENT_ORIGIN="http://localhost:5000"
 GSUITE_DOMAIN="@g.batstate-u.edu.ph"
@@ -105,8 +99,8 @@ Invoke-RestMethod http://localhost:5000/api/health
 cd "C:\Users\joeya\OneDrive\Desktop\artifile\server"
 npm run studio
 
-# Check the private cluster directly
-& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -U postgres -h 127.0.0.1 -p 5433 -d artifile -c "\dt"
+# Query the database directly (you will be prompted for the postgres password)
+& 'C:\Program Files\PostgreSQL\19\bin\psql.exe' -U postgres -h 127.0.0.1 -p 5432 -d artifile -c '\dt'
 ```
 
 ---
@@ -115,10 +109,10 @@ npm run studio
 
 | Problem | Fix |
 |---|---|
-| `psql` is not recognized | Use the full path under `C:\Program Files\PostgreSQL\17\bin`, or add that folder to `PATH` |
-| `password authentication failed for user "postgres"` on port 5432 | That is the existing PostgreSQL 19 service. Use the ArtiFile cluster on port 5433 instead |
-| `could not connect / connection refused` | Start the private cluster: `& 'C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe' -D "$env:TEMP\opencode\artifile-pgdata" -o '-p 5433 -h 127.0.0.1' -l "$env:TEMP\opencode\artifile-pg.log" -w start` |
-| `database "artifile" does not exist` | Run `run.ps1`, or create it with `psql -U postgres -h 127.0.0.1 -p 5433 -d postgres -c "CREATE DATABASE artifile;"` |
+| `psql` is not recognized | Use the full path under `C:\Program Files\PostgreSQL\19\bin`, or add that folder to `PATH` |
+| `password authentication failed for user "postgres"` | Check the password in `server\.env`; reset it in pgAdmin with `ALTER USER postgres WITH PASSWORD '...';` if needed |
+| `could not connect / connection refused` | Start the service: `Start-Service postgresql-x64-19` (needs admin rights), or let `run.ps1` start a private fallback cluster |
+| `database "artifile" does not exist` | Run `run.ps1`, or create it with `psql -U postgres -h 127.0.0.1 -p 5432 -d postgres -c "CREATE DATABASE artifile;"` |
 | `Port 5000 is already in use` | Find the owner with `Get-NetTCPConnection -LocalPort 5000` and stop that process, or change `PORT` in `server\.env` |
 | Migration fails with an inconsistent schema | `npx prisma migrate reset` (deletes data), then `npm run seed` |
 | Seed says admin already exists | That is fine; the seed is idempotent |
