@@ -1,0 +1,14 @@
+{
+  "installCommand": "echo 'Dependencies installed during build'",
+  "buildCommand": "cd server && npm install --include=dev && npx prisma generate && npx prisma migrate deploy && npm run seed",
+  "outputDirectory": "client",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/((?!api/|css/|js/).*)", "destination": "/index.html" }
+  ]
+}

@@ -1,22 +1,12 @@
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
-const env = require('../config/env');
 const { AppError } = require('./error');
-const { safeUnlink, assertRealFileType } = require('../utils/files');
-
-fs.mkdirSync(env.uploadDir, { recursive: true });
+const { assertRealFileType } = require('../utils/files');
+const { saveFile } = require('../utils/file-store');
 
 const HARD_MAX_BYTES = 20 * 1024 * 1024;
-
-const storage = multer.diskStorage({
-  destination: (req, file, callback) => callback(null, env.uploadDir),
-  filename: (req, file, callback) => {
-    const extension = path.extname(file.originalname).toLowerCase();
-    callback(null, `${crypto.randomUUID()}${extension}`);
-  }
-});
+const storage = multer.memoryStorage();
 
 function makeUpload(fieldName, rulesProvider) {
   // Parse first, then resolve the requirement rules. Multipart fields such as
@@ -29,7 +19,6 @@ function makeUpload(fieldName, rulesProvider) {
   return (req, res, next) => {
     upload(req, res, async (uploadError) => {
       if (uploadError) {
-        if (req.file && req.file.path) safeUnlink(req.file.path);
         if (uploadError.code === 'LIMIT_FILE_SIZE') {
           return next(new AppError('The uploaded file exceeds the maximum allowed size.', 400));
         }
@@ -59,10 +48,13 @@ function makeUpload(fieldName, rulesProvider) {
           throw new AppError(`The file exceeds the ${rules.maxFileSizeMb} MB limit.`, 400);
         }
 
-        assertRealFileType(req.file.path, allowedMimeTypes);
+        assertRealFileType(req.file.buffer, allowedMimeTypes);
+
+        const key = `${crypto.randomUUID()}${extension ? `.${extension}` : ''}`;
+        await saveFile(key, req.file.buffer);
+        req.file.filename = key;
         return next();
       } catch (error) {
-        if (req.file && req.file.path) safeUnlink(req.file.path);
         return next(error);
       }
     });

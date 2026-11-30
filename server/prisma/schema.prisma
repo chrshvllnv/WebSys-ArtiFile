@@ -264,3 +264,11 @@ model Setting {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+model StoredFile {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  data      Bytes
+  mimeType  String
+  createdAt DateTime @default(now())
+}

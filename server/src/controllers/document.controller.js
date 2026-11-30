@@ -1,9 +1,8 @@
-const fs = require('fs');
 const prisma = require('../config/prisma');
 const { requirementKeySchema, documentIdSchema } = require('../validators/documents');
 const { notifyAllAdmins } = require('../utils/notifications');
 const { logActivity } = require('../utils/activity');
-const { resolveStoredPath } = require('../utils/files');
+const { readFile } = require('../utils/file-store');
 const { AppError } = require('../middleware/error');
 
 async function rulesFromBody(req) {
@@ -262,9 +261,9 @@ async function getDocument(req, res) {
 
 async function downloadDocument(req, res) {
   const document = await findAccessibleDocument(req);
-  const filePath = resolveStoredPath(document.currentFileKey);
+  const fileBuffer = await readFile(document.currentFileKey);
 
-  if (!fs.existsSync(filePath)) {
+  if (!fileBuffer) {
     throw new AppError('The stored file is missing. Please contact the OCA office.', 404);
   }
 
@@ -294,7 +293,7 @@ async function downloadDocument(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'private, no-store');
 
-  return fs.createReadStream(filePath).pipe(res);
+  return res.send(fileBuffer);
 }
 
 async function adminListDocuments(req, res) {
