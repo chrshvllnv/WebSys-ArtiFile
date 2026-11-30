@@ -66,13 +66,26 @@ async function main() {
   });
 
   if (admin) {
-    // Never overwrite a password that was changed with set-admin-password.
-    // Re-seeding only restores the admin role and active state.
-    admin = await prisma.user.update({
-      where: { id: admin.id },
-      data: { role: 'ADMIN', isActive: true }
-    });
-    console.log(`Admin already exists: ${admin.email} (password unchanged)`);
+    // A one-time reset flag lets an administrator recover access without
+    // exposing the database connection string. Normal re-seeding never
+    // overwrites a password that was changed with set-admin-password.
+    if (process.env.RESET_ADMIN_PASSWORD === 'true' && env.seedAdminPassword) {
+      admin = await prisma.user.update({
+        where: { id: admin.id },
+        data: {
+          passwordHash: await bcrypt.hash(env.seedAdminPassword, 12),
+          role: 'ADMIN',
+          isActive: true
+        }
+      });
+      console.log(`Admin password reset from SEED_ADMIN_PASSWORD: ${admin.email}`);
+    } else {
+      admin = await prisma.user.update({
+        where: { id: admin.id },
+        data: { role: 'ADMIN', isActive: true }
+      });
+      console.log(`Admin already exists: ${admin.email} (password unchanged)`);
+    }
   } else {
     if (!env.seedAdminPassword) {
       throw new Error('SEED_ADMIN_PASSWORD is required only to create the initial admin account.');
