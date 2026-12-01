@@ -83,6 +83,10 @@ export async function render() {
     }
 
     if (redirect) {
+      // Release the render lock before redirecting. navigate() calls render()
+      // again; without this, the nested render is skipped and the page stays
+      // on the boot screen or the old route.
+      isRendering = false;
       await navigate(redirect, { replace: true });
       return;
     }
