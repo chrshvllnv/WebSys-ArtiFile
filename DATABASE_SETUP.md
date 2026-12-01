@@ -85,6 +85,8 @@ Admin:   cultureandarts.alangilan@g.batstate-u.edu.ph / ChangeThisStrongPassword
 Student: sample.student@g.batstate-u.edu.ph           / SamplePass123!
 ```
 
+These demo accounts are seeded by default (unless `SEED_SAMPLE_DATA=false`), including on Vercel. Set `RESET_DEMO_PASSWORDS=true` for one deploy to restore these passwords if they were changed.
+
 Public registration always creates `STUDENT` accounts and requires an email ending in `@g.batstate-u.edu.ph`.
 
 ---

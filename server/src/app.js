@@ -15,8 +15,27 @@ app.use(helmet({
   contentSecurityPolicy: false
 }));
 
+const allowedOrigins = env.clientOrigin
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: env.clientOrigin,
+  origin(origin, callback) {
+    // Same-origin requests (the app uses relative /api URLs) and Vercel
+    // preview/production domains are allowed. CLIENT_ORIGIN may contain a
+    // comma-separated list of custom domains.
+    if (
+      !origin ||
+      allowedOrigins.length === 0 ||
+      allowedOrigins.includes('*') ||
+      allowedOrigins.includes(origin) ||
+      /\.vercel\.app$/.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']

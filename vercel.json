@@ -1,6 +1,6 @@
 {
-  "installCommand": "echo 'Dependencies installed during build'",
-  "buildCommand": "cd server && npm install --include=dev && npx prisma generate && npx prisma migrate deploy && npm run seed",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
   "outputDirectory": "client",
   "functions": {
     "api/index.js": {

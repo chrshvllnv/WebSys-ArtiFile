@@ -423,6 +423,31 @@ npx prisma migrate deploy
 npm start
 ```
 
+### Deploying to Vercel
+
+`vercel.json` builds the static client from `client/` and exposes the Express API as a single serverless function at `api/index.js`. The root `package.json` installs all backend dependencies, and `npm run build` generates the Prisma client, applies migrations, and seeds the database during the Vercel build.
+
+Set these Vercel project environment variables (Project Settings → Environment Variables):
+
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | Yes | Must be a hosted PostgreSQL URL (Neon, Supabase, RDS, etc.). `127.0.0.1` will not work from Vercel. |
+| `JWT_SECRET` | Yes | Long random value used to sign session cookies. |
+| `SEED_ADMIN_EMAIL` | No | Defaults to `cultureandarts.alangilan@g.batstate-u.edu.ph`. |
+| `SEED_ADMIN_PASSWORD` | No | If omitted, the admin password shown on the login page is used when demo seeding is enabled. |
+| `SEED_SAMPLE_DATA` | No | Defaults to `true`, which creates the sample student shown on the login page. |
+| `RESET_DEMO_PASSWORDS` | No | Set to `true` for one deploy to restore the published demo passwords, then remove it. |
+| `CLIENT_ORIGIN` | No | Optional custom domain(s). Same-origin `/api` requests work without it. |
+| `GSUITE_DOMAIN` | No | Defaults to `@g.batstate-u.edu.ph`. |
+
+After deploying:
+
+1. Open `https://<your-deployment>/api/health` and confirm `{"success":true,...}`.
+2. Sign in with the student demo account: `sample.student@g.batstate-u.edu.ph` / `SamplePass123!`.
+3. Sign in with the admin account: `cultureandarts.alangilan@g.batstate-u.edu.ph` / `ChangeThisStrongPassword123!`.
+
+If either demo password was changed in the database, add `RESET_DEMO_PASSWORDS=true` in Vercel, redeploy once, then remove the variable and redeploy again.
+
 ---
 
 ## API map

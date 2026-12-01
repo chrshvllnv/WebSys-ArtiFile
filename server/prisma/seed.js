@@ -4,6 +4,16 @@ const env = require('../src/config/env');
 
 const prisma = new PrismaClient();
 
+// The login page advertises these demo credentials. Seeding them by default
+// keeps the deployed Vercel app usable without manual database edits. Set
+// SEED_SAMPLE_DATA=false to opt out, and RESET_DEMO_PASSWORDS=true once to
+// restore the published passwords after they were changed.
+const DEMO_ADMIN_PASSWORD = 'ChangeThisStrongPassword123!';
+const DEMO_STUDENT_EMAIL = 'sample.student@g.batstate-u.edu.ph';
+const DEMO_STUDENT_PASSWORD = 'SamplePass123!';
+const demoMode = process.env.SEED_SAMPLE_DATA !== 'false';
+const resetDemoPasswords = process.env.RESET_DEMO_PASSWORDS === 'true';
+
 const CULTURAL_GROUPS = [
   'BatStateU Ad Libitum Chorus',
   'BatStateU-TNEU Indak Yaman Dance Varsity',
@@ -61,6 +71,9 @@ const FORMS = [
 async function main() {
   console.log('Seeding ArtiFile database...');
 
+  const adminPassword = env.seedAdminPassword || (demoMode ? DEMO_ADMIN_PASSWORD : '');
+  const resetAdminPassword = process.env.RESET_ADMIN_PASSWORD === 'true' || resetDemoPasswords;
+
   let admin = await prisma.user.findUnique({
     where: { email: env.seedAdminEmail }
   });
@@ -69,16 +82,16 @@ async function main() {
     // A one-time reset flag lets an administrator recover access without
     // exposing the database connection string. Normal re-seeding never
     // overwrites a password that was changed with set-admin-password.
-    if (process.env.RESET_ADMIN_PASSWORD === 'true' && env.seedAdminPassword) {
+    if (resetAdminPassword && adminPassword) {
       admin = await prisma.user.update({
         where: { id: admin.id },
         data: {
-          passwordHash: await bcrypt.hash(env.seedAdminPassword, 12),
+          passwordHash: await bcrypt.hash(adminPassword, 12),
           role: 'ADMIN',
           isActive: true
         }
       });
-      console.log(`Admin password reset from SEED_ADMIN_PASSWORD: ${admin.email}`);
+      console.log(`Admin password reset: ${admin.email}`);
     } else {
       admin = await prisma.user.update({
         where: { id: admin.id },
@@ -87,13 +100,13 @@ async function main() {
       console.log(`Admin already exists: ${admin.email} (password unchanged)`);
     }
   } else {
-    if (!env.seedAdminPassword) {
-      throw new Error('SEED_ADMIN_PASSWORD is required only to create the initial admin account.');
+    if (!adminPassword) {
+      throw new Error('SEED_ADMIN_PASSWORD is required to create the initial admin account.');
     }
     admin = await prisma.user.create({
       data: {
         email: env.seedAdminEmail,
-        passwordHash: await bcrypt.hash(env.seedAdminPassword, 12),
+        passwordHash: await bcrypt.hash(adminPassword, 12),
         role: 'ADMIN',
         isActive: true
       }
@@ -213,15 +226,23 @@ async function main() {
     }
   }
 
-  if (process.env.SEED_SAMPLE_DATA === 'true') {
-    const sampleEmail = 'sample.student@g.batstate-u.edu.ph';
+  if (demoMode) {
+    const sampleEmail = DEMO_STUDENT_EMAIL;
+    const samplePassword = process.env.SEED_SAMPLE_PASSWORD || DEMO_STUDENT_PASSWORD;
     const sample = await prisma.user.upsert({
       where: { email: sampleEmail },
-      update: {},
+      update: resetDemoPasswords
+        ? {
+            passwordHash: await bcrypt.hash(samplePassword, 12),
+            role: 'STUDENT',
+            isActive: true
+          }
+        : { role: 'STUDENT', isActive: true },
       create: {
         email: sampleEmail,
-        passwordHash: await bcrypt.hash('SamplePass123!', 12),
-        role: 'STUDENT'
+        passwordHash: await bcrypt.hash(samplePassword, 12),
+        role: 'STUDENT',
+        isActive: true
       }
     });
     const group = await prisma.culturalGroup.findFirst({
@@ -247,7 +268,7 @@ async function main() {
       update: {},
       create: { userId: sample.id, status: 'PENDING' }
     });
-    console.log(`Sample student ready: ${sampleEmail} / SamplePass123!`);
+    console.log(`Sample student ready: ${sampleEmail} / ${samplePassword}`);
   }
 
   console.log('Seed complete.');

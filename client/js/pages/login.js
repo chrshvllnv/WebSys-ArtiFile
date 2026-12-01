@@ -46,7 +46,7 @@ export function render() {
         </form>
 
         <div class="demo-accounts">
-          <div class="demo-accounts__title">${icon('info', 16)} <span>Mock accounts for testing</span></div>
+          <div class="demo-accounts__title">${icon('info', 16)} <span>Seeded demo accounts</span></div>
           <div class="demo-accounts__grid">
             <button type="button" class="demo-account" data-email="sample.student@g.batstate-u.edu.ph" data-password="SamplePass123!" aria-label="Fill student demo credentials">
               ${icon('user', 18)}

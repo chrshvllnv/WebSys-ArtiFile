@@ -21,8 +21,8 @@ function cookieOptions(rememberMe = false) {
   const maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.isProduction,
+    sameSite: env.cookieSameSite,
+    secure: env.isProduction || process.env.COOKIE_SECURE === 'true',
     path: '/',
     maxAge
   };
@@ -35,8 +35,8 @@ function setAuthCookie(res, token, rememberMe = false) {
 function clearAuthCookie(res) {
   res.clearCookie(env.cookieName, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.isProduction,
+    sameSite: env.cookieSameSite,
+    secure: env.isProduction || process.env.COOKIE_SECURE === 'true',
     path: '/'
   });
 }

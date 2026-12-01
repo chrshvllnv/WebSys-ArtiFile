@@ -59,7 +59,7 @@ function errorHandler(error, req, res, next) {
     ? err.message
     : 'Something went wrong on our end. Please try again later.';
 
-  if (process.env.NODE_ENV !== 'production' && statusCode >= 500) {
+  if (statusCode >= 500) {
     console.error(error);
   }
 
