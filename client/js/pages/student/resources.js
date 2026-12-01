@@ -38,6 +38,7 @@ export async function renderPanel(container, tab) {
   let resources = { FORM: [], MANUAL: [], CERTIFICATE: [] };
   let events = [];
   let contact = {};
+  let generatedCertificate = null;
 
   try {
     const [resourceResponse, eventResponse, contactResponse] = await Promise.all([
@@ -54,7 +55,13 @@ export async function renderPanel(container, tab) {
   }
 
   if (tab === 'certificate') {
-    container.innerHTML = certificateHtml(resources.CERTIFICATE || []);
+    try {
+      const certificateResponse = await api.get('/student/certificate');
+      generatedCertificate = certificateResponse.data || null;
+    } catch {
+      generatedCertificate = null;
+    }
+    container.innerHTML = certificateHtml(resources.CERTIFICATE || [], generatedCertificate);
     return;
   }
 
@@ -80,26 +87,44 @@ export async function renderPanel(container, tab) {
 }
 
 function resourceLink(resource) {
-  if (resource.externalUrl) {
-    return `<a class="btn btn--ghost btn--sm" href="${escapeHtml(resource.externalUrl)}" target="_blank" rel="noopener">${icon('external', 15)} Open document</a>`;
+  const uploaded = resource.fileKey
+    ? `/api/resources/${encodeURIComponent(resource.key)}/file?download=1`
+    : null;
+  const href = resource.externalUrl || uploaded;
+
+  if (href) {
+    const label = uploaded && !resource.externalUrl ? 'Download file' : 'Open document';
+    return `<a class="btn btn--ghost btn--sm" href="${escapeHtml(href)}" target="_blank" rel="noopener">${icon('download', 15)} ${label}</a>`;
   }
   return `<span class="muted">Available at the OCA office</span>`;
 }
 
-function certificateHtml(items) {
-  if (items.length === 0) {
-    return emptyState('Certificate of Membership', 'Please coordinate with the OCA office to request your certificate.', 'certificate');
-  }
-  return `
-  <div class="resource-grid">
-    ${items.map((item) => `
-      <article class="resource-card">
-        <span class="resource-card__icon">${icon('certificate', 24)}</span>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.description || 'Official Certificate of Membership issued by the Office of Culture and Arts.')}</p>
-        <div class="resource-card__actions">${resourceLink(item)}</div>
-      </article>`).join('')}
-  </div>`;
+function certificateHtml(items, generated) {
+  const issued = generated ? `
+    <article class="resource-card">
+      <span class="resource-card__icon">${icon('checkCircle', 24)}</span>
+      <h3>Your Certificate of Membership</h3>
+      <p>Automatically issued after the audition and admin approval on ${formatDate(generated.issuedAt)}. Active member from ${formatDate(generated.memberFrom)} to Present.</p>
+      <div class="resource-card__actions">
+        <a class="btn btn--primary btn--sm" href="/api/student/certificate/file" target="_blank" rel="noopener">${icon('eye', 15)} View certificate</a>
+        <a class="btn btn--ghost btn--sm" href="/api/student/certificate/file?download=1" download>${icon('download', 15)} Download</a>
+      </div>
+    </article>` : `
+    <div class="alert alert--info">${icon('info', 17)} <span>Your Certificate of Membership is issued automatically once your audition is approved by the Administrative Aide VI.</span></div>`;
+
+  const templates = items.length === 0
+    ? emptyState('Office template unavailable', 'Please coordinate with the OCA office for the certificate template.', 'certificate')
+    : `<div class="resource-grid">
+        ${items.map((item) => `
+          <article class="resource-card">
+            <span class="resource-card__icon">${icon('certificate', 24)}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.description || 'Official Certificate of Membership issued by the Office of Culture and Arts.')}</p>
+            <div class="resource-card__actions">${resourceLink(item)}</div>
+          </article>`).join('')}
+      </div>`;
+
+  return `${issued}${templates}`;
 }
 
 function manualHtml(items) {

@@ -1,5 +1,6 @@
 const express = require('express');
 const student = require('../controllers/student.controller');
+const documents = require('../controllers/document.controller');
 const { authenticate } = require('../middleware/auth');
 const { requireStudent } = require('../middleware/rbac');
 const { asyncHandler } = require('../middleware/error');
@@ -13,5 +14,7 @@ router.get('/profile', asyncHandler(student.getProfile));
 router.put('/profile', asyncHandler(student.updateProfile));
 router.get('/application', asyncHandler(student.getApplication));
 router.get('/requirements', asyncHandler(student.getRequirements));
+router.get('/certificate', asyncHandler(documents.getMyCertificate));
+router.get('/certificate/file', asyncHandler(documents.downloadMyCertificate));
 
 module.exports = router;

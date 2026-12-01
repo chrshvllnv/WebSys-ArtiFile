@@ -1,4 +1,5 @@
 node_modules/
+client/assets/
 .vscode/
 *.log
 .DS_Store

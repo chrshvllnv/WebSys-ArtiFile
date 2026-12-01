@@ -77,7 +77,8 @@ route('/admin/documents', { render: adminActivity.renderDocuments, mount: adminA
 route('/admin/documents/:id', adminDocumentViewer);
 route('/admin/activity-logs', adminActivity);
 route('/admin/reports', adminReports);
-route('/admin/events', adminEvents);
+route('/admin/events', { render: adminEvents.renderCalendar, mount: adminEvents.mountCalendar });
+route('/admin/forms', { render: adminEvents.renderForms, mount: adminEvents.mountForms });
 route('/admin/account-management', adminEvents.renderAccounts);
 
 document.addEventListener('click', async (event) => {

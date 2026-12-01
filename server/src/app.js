@@ -70,6 +70,13 @@ app.use((req, res, next) => {
   next();
 });
 
+// Shared office forms, manual, and cultural group logos are kept in the
+// repository's assets folder so both local and deployed builds can serve them.
+app.use('/assets', express.static(path.resolve(__dirname, '../../assets'), {
+  fallthrough: true,
+  maxAge: '1h'
+}));
+
 app.use(express.static(clientDir, { index: false }));
 
 app.get('*', (req, res, next) => {

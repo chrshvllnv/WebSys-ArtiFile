@@ -4,6 +4,7 @@ import { getMe } from '../../core/store.js';
 import { YEAR_LEVELS, APPLICATION_STATUSES } from '../../core/constants.js';
 
 let filters = { search: '', status: '', yearLevel: '', culturalGroupId: '', sortBy: 'createdAt', sortDir: 'desc', page: 1, limit: 10 };
+let searchDraft = '';
 let groups = [];
 
 export function render({ query = {} } = {}) {
@@ -17,6 +18,7 @@ export function render({ query = {} } = {}) {
     sortDir: query.sortDir || 'desc',
     page: Number(query.page || 1)
   };
+  searchDraft = filters.search;
 
   const me = getMe();
   return adminShell({
@@ -44,7 +46,8 @@ function filterHtml() {
   const groupOptions = groups.map((group) => `<option value="${group.id}" ${filters.culturalGroupId === group.id ? 'selected' : ''}>${escapeHtml(group.name)}</option>`).join('');
   return `
   <div class="filter-bar">
-    <div class="search-box">${icon('search', 17)}<input type="search" id="f-search" placeholder="Search name, email, or SR-CODE" value="${escapeHtml(filters.search)}" /></div>
+    <div class="search-box">${icon('search', 17)}<input type="search" id="f-search" placeholder="Search name, email, or SR-CODE" value="${escapeHtml(searchDraft)}" /></div>
+    <button class="btn btn--primary btn--sm" id="f-search-btn" type="button">${icon('search', 15)} Search</button>
     <select id="f-status"><option value="">All statuses</option>${APPLICATION_STATUSES.map((status) => `<option value="${status}" ${filters.status === status ? 'selected' : ''}>${escapeHtml(status.replace('_', ' '))}</option>`).join('')}</select>
     <select id="f-year"><option value="">All year levels</option>${YEAR_LEVELS.map((level) => `<option value="${level}" ${filters.yearLevel === level ? 'selected' : ''}>${level}</option>`).join('')}</select>
     <select id="f-group"><option value="">All cultural groups</option>${groupOptions}</select>
@@ -131,17 +134,28 @@ function bindFilters() {
   bind('f-dir', 'sortDir');
 
   const search = document.getElementById('f-search');
+  const searchButton = document.getElementById('f-search-btn');
+
+  // Search is explicit: typing never triggers a request. The user clicks the
+  // Search button or presses Enter to submit the current text.
   if (search) {
-    let timer;
     search.addEventListener('input', () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        filters.search = search.value.trim();
-        filters.page = 1;
-        loadApplicants();
-      }, 350);
+      searchDraft = search.value;
+    });
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applySearch();
+      }
     });
   }
+  if (searchButton) searchButton.addEventListener('click', applySearch);
+}
+
+function applySearch() {
+  filters.search = String(searchDraft || '').trim();
+  filters.page = 1;
+  loadApplicants();
 }
 
 function bindTable() {
@@ -153,6 +167,7 @@ function bindTable() {
   if (next) next.addEventListener('click', () => { filters.page += 1; loadApplicants(); });
   if (reset) reset.addEventListener('click', () => {
     filters = { search: '', status: '', yearLevel: '', culturalGroupId: '', sortBy: 'createdAt', sortDir: 'desc', page: 1, limit: 10 };
+    searchDraft = '';
     const search = document.getElementById('f-search');
     if (search) search.value = '';
     loadApplicants();

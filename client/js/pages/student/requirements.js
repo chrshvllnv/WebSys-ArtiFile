@@ -34,6 +34,21 @@ export async function renderPanel(container, options = {}) {
     return;
   }
 
+  let studentProfile = {};
+  let profileData = null;
+  try {
+    const profileResponse = await api.get('/student/profile');
+    studentProfile = profileResponse.data || {};
+  } catch {
+    studentProfile = {};
+  }
+  try {
+    const savedProfile = await api.get('/documents/profile/data');
+    profileData = savedProfile.data || null;
+  } catch {
+    profileData = null;
+  }
+
   let visible = requirements;
   if (options.category) {
     visible = requirements.filter((item) => item.category === options.category);
@@ -58,18 +73,22 @@ export async function renderPanel(container, options = {}) {
           <h2>${section.title}</h2>
           <p>${section.note}</p>
         </div>
-        <div class="req-grid">${items.map((item) => cardHtml(item)).join('')}</div>
+        <div class="req-grid">${items.map((item) => cardHtml(item, studentProfile, profileData)).join('')}</div>
       </section>`;
   }).join('');
 
-  bindCards(container);
+  bindCards(container, options);
 }
 
-function cardHtml(item) {
+function cardHtml(item, studentProfile = {}, profileData = null) {
   const doc = item.document || {};
   const hasFile = Boolean(doc.id && doc.fileName);
   const locked = Boolean(item.locked);
   const needsRevision = doc.status === 'REVISION_REQUIRED' || doc.status === 'REJECTED';
+
+  if (!locked && item.key === 'performer_profile') {
+    return performerProfileCardHtml(item, studentProfile, profileData);
+  }
 
   if (locked) {
     return `
@@ -114,7 +133,220 @@ function cardHtml(item) {
   </article>`;
 }
 
-function bindCards(container) {
+function escapeAttr(value) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function displayValue(value) {
+  if (value === undefined || value === null) return '';
+  const text = String(value);
+  return /^(n\/?a|none|not applicable)$/i.test(text.trim()) ? '' : text;
+}
+
+function inputField(label, name, value, type = 'text') {
+  return `
+    <label class="field">
+      <span class="field__label">${escapeHtml(label)}</span>
+      <input type="${type}" name="${name}" value="${escapeAttr(value)}" placeholder="N/A" />
+    </label>`;
+}
+
+function checkField(name, label, checked = false) {
+  return `
+    <label class="checkbox-field">
+      <input type="checkbox" name="${name}" ${checked ? 'checked' : ''} />
+      <span>${escapeHtml(label)}</span>
+    </label>`;
+}
+
+function detailRow(group, index, columns, row = {}) {
+  return `
+    <tr data-row="${group}" data-index="${index}">
+      ${columns.map(([key, label]) => `
+        <td><input aria-label="${escapeAttr(label)}" data-field="${key}" value="${escapeAttr(displayValue(row[key]))}" placeholder="N/A" /></td>`).join('')}
+    </tr>`;
+}
+
+function performerProfileCardHtml(item, studentProfile, profileData) {
+  const doc = item.document || {};
+  const hasFile = Boolean(doc.id && doc.fileName);
+  const needsRevision = doc.status === 'REVISION_REQUIRED' || doc.status === 'REJECTED';
+  const source = profileData && typeof profileData === 'object' ? profileData : {};
+  const groupName = displayValue(
+    (studentProfile.culturalGroup && studentProfile.culturalGroup.name) || source.culturalGroup
+  );
+  const fullName = displayValue(source.name || studentProfile.fullName);
+
+  const performanceTypes = Array.isArray(source.performanceTypes) ? source.performanceTypes : [];
+  const participation = Array.isArray(source.participation) ? source.participation : [];
+  const affiliations = Array.isArray(source.affiliations) ? source.affiliations : [];
+
+  const participationColumns = [['date', 'Date'], ['event', 'Event'], ['level', 'Level'], ['rank', 'Rank (Place)']];
+  const affiliationColumns = [['position', 'Position'], ['organization', 'Name of Organization'], ['years', 'Inclusive Years']];
+
+  const text = (key, fallback = '') => escapeAttr(displayValue(source[key] !== undefined ? source[key] : fallback));
+
+  return `
+  <article class="req-card req-card--wide" data-card="${item.key}">
+    <div class="req-card__top">
+      <div class="req-card__icon">${icon('user', 22)}</div>
+      <div>${statusBadge(doc.status || 'NOT_SUBMITTED')}</div>
+    </div>
+    <h3>${escapeHtml(item.title)}</h3>
+    <p>${escapeHtml(item.description || 'Complete the form below. Click Done to generate your profile PDF.')}</p>
+
+    ${needsRevision && doc.feedback ? `<div class="feedback feedback--danger"><strong>${icon('alert', 15)} Reviewer feedback</strong><p>${escapeHtml(doc.feedback)}</p></div>` : ''}
+    ${hasFile ? `
+      <div class="feedback feedback--success">
+        <strong>${icon('checkCircle', 15)} Generated profile submitted</strong>
+        <p>${escapeHtml(doc.fileName)} · Uploaded ${formatDate(doc.submittedAt)}</p>
+        <button class="btn btn--ghost btn--xs" data-download="${doc.id}" type="button">${icon('download', 14)} Download</button>
+      </div>` : ''}
+
+    <form class="post-audition-form" id="performer-profile-form" data-profile-form>
+      <div class="form-grid">
+        <div class="field field--full">
+          <span class="field__label">Type of Performance</span>
+          <div class="checkbox-row">
+            ${['Music', 'Dance', 'Theater', 'Visual Arts', 'Literary Arts'].map((type) => `
+              <label class="checkbox-field">
+                <input type="checkbox" name="performanceTypes" value="${type}" ${performanceTypes.some((value) => String(value).toLowerCase() === type.toLowerCase()) ? 'checked' : ''} />
+                <span>${type}</span>
+              </label>`).join('')}
+          </div>
+        </div>
+        ${inputField('Cultural Group', 'culturalGroup', groupName)}
+        ${inputField('Name', 'name', fullName)}
+        ${inputField('Address', 'address', text('address'))}
+        ${inputField('Present Address', 'presentAddress', text('presentAddress'))}
+        ${inputField('Date of Birth', 'dateOfBirth', text('dateOfBirth'))}
+        ${inputField('Age', 'age', text('age'))}
+        ${inputField('Place of Birth', 'placeOfBirth', text('placeOfBirth'))}
+        ${inputField('Email Address', 'emailAddress', text('emailAddress', studentProfile.user && studentProfile.user.email ? studentProfile.user.email : ''), 'email')}
+        ${inputField('Contact Number', 'contactNumber', text('contactNumber', studentProfile.phone))}
+        ${inputField("Father's Name", 'fathersName', text('fathersName'))}
+        ${inputField("Mother's Name", 'mothersName', text('mothersName'))}
+        ${inputField('Guardian (if not living with Parents)', 'guardian', text('guardian'))}
+        ${inputField('Contact Number (Parent/Guardian)', 'guardianContactNumber', text('guardianContactNumber'))}
+        ${inputField('Campus', 'campus', text('campus', studentProfile.campus))}
+        ${inputField('SR Code', 'srCode', text('srCode', studentProfile.srCode))}
+        ${inputField('College', 'college', text('college'))}
+        ${inputField('Program', 'program', text('program', studentProfile.program))}
+        ${inputField('Number of Units', 'numberOfUnits', text('numberOfUnits'))}
+      </div>
+
+      <div class="checkbox-row" style="padding:0 20px;margin-top:10px">
+        ${checkField('firstSemester', 'First Semester', Boolean(source.firstSemester))}
+        ${checkField('secondSemester', 'Second Semester', Boolean(source.secondSemester))}
+      </div>
+
+      <div style="padding:0 20px;margin-top:16px">
+        <h4>Participation in the Field of Interest / Achievements</h4>
+        <table class="profile-input-table">
+          <thead><tr>${participationColumns.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
+          <tbody>${Array.from({ length: 4 }, (_, index) => detailRow('participation', index, participationColumns, participation[index] || {})).join('')}</tbody>
+        </table>
+      </div>
+
+      <div style="padding:0 20px;margin-top:16px">
+        <h4>Affiliation to Organizations</h4>
+        <table class="profile-input-table">
+          <thead><tr>${affiliationColumns.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
+          <tbody>${Array.from({ length: 4 }, (_, index) => detailRow('affiliations', index, affiliationColumns, affiliations[index] || {})).join('')}</tbody>
+        </table>
+      </div>
+
+      <div style="padding:16px 20px 0">
+        ${checkField('certified', 'I certify that the information provided is true and correct.', Boolean(source.certified))}
+        ${inputField('Signature over Printed Name of Performer/Member', 'signature', text('signature', fullName))}
+        ${inputField('Date Signed', 'dateSigned', text('dateSigned'))}
+      </div>
+
+      <div class="form-actions" style="padding:16px 20px 20px">
+        <button class="btn btn--primary btn--sm" data-profile-done type="submit">${icon('check', 16)} Done</button>
+        <span class="muted">Blank fields are saved as N/A. Clicking Done generates the one-page PDF.</span>
+      </div>
+    </form>
+    <div class="req-card__status" id="status-${item.key}"></div>
+  </article>`;
+}
+
+function collectProfileForm(form) {
+  const value = (name) => {
+    const element = form.querySelector(`[name="${name}"]`);
+    return element ? String(element.value || '').trim() : '';
+  };
+  const checked = (name) => {
+    const element = form.querySelector(`[name="${name}"]`);
+    return Boolean(element && element.checked);
+  };
+  const rows = (group, keys) => Array.from(form.querySelectorAll(`[data-row="${group}"]`)).map((row) => {
+    return keys.reduce((result, key) => {
+      const input = row.querySelector(`[data-field="${key}"]`);
+      result[key] = input ? String(input.value || '').trim() : '';
+      return result;
+    }, {});
+  });
+
+  return {
+    performanceTypes: Array.from(form.querySelectorAll('[name="performanceTypes"]:checked')).map((input) => input.value),
+    culturalGroup: value('culturalGroup'),
+    name: value('name'),
+    address: value('address'),
+    presentAddress: value('presentAddress'),
+    dateOfBirth: value('dateOfBirth'),
+    age: value('age'),
+    placeOfBirth: value('placeOfBirth'),
+    emailAddress: value('emailAddress'),
+    contactNumber: value('contactNumber'),
+    fathersName: value('fathersName'),
+    mothersName: value('mothersName'),
+    guardian: value('guardian'),
+    guardianContactNumber: value('guardianContactNumber'),
+    campus: value('campus'),
+    srCode: value('srCode'),
+    college: value('college'),
+    program: value('program'),
+    numberOfUnits: value('numberOfUnits'),
+    firstSemester: checked('firstSemester'),
+    secondSemester: checked('secondSemester'),
+    participation: rows('participation', ['date', 'event', 'level', 'rank']),
+    affiliations: rows('affiliations', ['position', 'organization', 'years']),
+    certified: checked('certified'),
+    signature: value('signature'),
+    dateSigned: value('dateSigned')
+  };
+}
+
+function bindProfileForm(container, options) {
+  const form = container.querySelector('[data-profile-form]');
+  if (!form) return;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const status = container.querySelector('#status-performer_profile');
+    const button = form.querySelector('[data-profile-done]');
+    if (button) button.disabled = true;
+    if (status) status.innerHTML = `<span class="inline-loading">${icon('refresh', 14)} Generating PDF…</span>`;
+
+    try {
+      const result = await api.post('/documents/profile/generate', collectProfileForm(form));
+      toast(result.message || "Performer's Profile generated successfully.");
+      await renderPanel(container, options);
+    } catch (error) {
+      if (status) status.innerHTML = `<span class="inline-error">${escapeHtml(error.message)}</span>`;
+      toast(error.message, 'error');
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+}
+
+function bindCards(container, options) {
   container.querySelectorAll('[data-input]').forEach((input) => {
     input.addEventListener('change', async () => {
       const file = input.files && input.files[0];
@@ -168,6 +400,8 @@ function bindCards(container) {
       window.open(api.fileUrl(button.dataset.download, true), '_blank');
     });
   });
+
+  bindProfileForm(container, options);
 }
 
 const requirementsCache = {};

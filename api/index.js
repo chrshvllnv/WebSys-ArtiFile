@@ -6,8 +6,11 @@ function restoreApiPath(req) {
   // Vercel rewrites /api/* to this single function. In most cases the original
   // URL is preserved, but some routing setups hand the function the rewritten
   // path (/api/index). Restore it from Vercel's forwarding headers so Express
-  // routes such as /api/auth/login still match.
-  if (req.url.startsWith('/api/') && !req.url.startsWith('/api/index')) return;
+  // routes still match. Asset paths are also accepted for compatibility.
+  if (
+    (req.url.startsWith('/api/') && !req.url.startsWith('/api/index')) ||
+    req.url.startsWith('/assets/')
+  ) return;
 
   const headers = ['x-vercel-original-path', 'x-forwarded-path', 'x-forwarded-url'];
   const queryIndex = req.url.indexOf('?');
@@ -27,7 +30,7 @@ function restoreApiPath(req) {
       }
     }
 
-    if (path.startsWith('/api/')) {
+    if (path.startsWith('/api/') || path.startsWith('/assets/')) {
       req.url = `${path}${query}`;
       return;
     }

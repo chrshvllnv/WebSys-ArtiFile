@@ -2,7 +2,8 @@ const prisma = require('../config/prisma');
 const { requirementKeySchema, documentIdSchema } = require('../validators/documents');
 const { notifyAllAdmins } = require('../utils/notifications');
 const { logActivity } = require('../utils/activity');
-const { readFile } = require('../utils/file-store');
+const { readFile, readFileRecord } = require('../utils/file-store');
+const { saveGeneratedProfile, normalizeProfile } = require('../utils/performer-profiles');
 const { AppError } = require('../middleware/error');
 
 async function rulesFromBody(req) {
@@ -313,7 +314,110 @@ async function adminListDocuments(req, res) {
   return res.status(200).json({ success: true, data: documents });
 }
 
+async function generateProfile(req, res) {
+  const application = await prisma.application.findUnique({
+    where: { userId: req.user.id }
+  });
+
+  if (!application || application.status !== 'ACCEPTED') {
+    throw new AppError(
+      'The Performer’s Profile is available only after your application has been accepted.',
+      403
+    );
+  }
+
+  const result = await saveGeneratedProfile(req.user.id, req.body || {});
+
+  await notifyAllAdmins({
+    title: 'Performer’s Profile submitted',
+    message: 'A student generated and submitted a Performer’s Profile from the Post-Audition form.',
+    type: 'DOCUMENT_SUBMITTED',
+    link: '/admin/documents'
+  });
+
+  const studentProfile = await prisma.studentProfile.findUnique({
+    where: { userId: req.user.id },
+    select: { id: true }
+  });
+
+  await logActivity({
+    actorId: req.user.id,
+    action: 'GENERATE_PERFORMER_PROFILE',
+    entityType: 'PERFORMER_PROFILE',
+    entityId: result.record.id,
+    applicantId: studentProfile ? studentProfile.id : null,
+    details: `Generated ${result.fileName}.`,
+    req
+  });
+
+  return res.status(201).json({
+    success: true,
+    message: "Performer's Profile generated successfully.",
+    data: {
+      id: result.record.id,
+      fileName: result.fileName,
+      generatedAt: result.record.generatedAt,
+      profile: result.data
+    }
+  });
+}
+
+async function getProfileData(req, res) {
+  const record = await prisma.performerProfile.findUnique({ where: { userId: req.user.id } });
+  return res.status(200).json({
+    success: true,
+    data: record ? normalizeProfile(record.data, {}) : null
+  });
+}
+
+async function getMyCertificate(req, res) {
+  const record = await prisma.generatedCertificate.findUnique({ where: { userId: req.user.id } });
+  return res.status(200).json({
+    success: true,
+    data: record
+      ? {
+          fileName: record.fileName,
+          issuedAt: record.issuedAt,
+          memberFrom: record.memberFrom,
+          downloadUrl: `/api/student/certificate/file`
+        }
+      : null
+  });
+}
+
+async function downloadMyCertificate(req, res) {
+  const record = await prisma.generatedCertificate.findUnique({ where: { userId: req.user.id } });
+  if (!record) {
+    throw new AppError('Your Certificate of Membership has not been issued yet.', 404);
+  }
+
+  const file = await readFileRecord(record.fileKey);
+  if (!file) {
+    throw new AppError('The generated certificate is missing. Please contact the OCA office.', 404);
+  }
+
+  const asAttachment = String(req.query.download || '') === '1';
+  const isDocx = String(record.fileName || '').toLowerCase().endsWith('.docx');
+  res.setHeader(
+    'Content-Type',
+    isDocx
+      ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      : 'application/pdf'
+  );
+  res.setHeader(
+    'Content-Disposition',
+    `${asAttachment ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(record.fileName)}`
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, no-store');
+  return res.send(file.data);
+}
+
 module.exports = {
+  downloadMyCertificate,
+  generateProfile,
+  getProfileData,
+  getMyCertificate,
   rulesFromBody,
   rulesFromParams,
   uploadPre,

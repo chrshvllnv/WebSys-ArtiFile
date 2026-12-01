@@ -21,14 +21,56 @@ export const STUDENT_TABS = [
 ];
 
 export const FORMS_LIST = [
-  'Audition Criteria for the Selection of Culture and Arts Performers Form',
+  'Audition Criteria for the Selection of Culture and Arts Performers',
   'PathFIT Exemption Form',
-  'Certification for Expanded PathFIT Course exemption',
+  'Certification for Expanded PathFIT Course Exemption',
   'Application for Stipend Form',
   'Culture and Arts Property Borrowing Form',
-  'Request for Culture and Arts Presentation/Intermission Form',
-  "Trainer's evaluation Form",
-  'Audience evaluation Form'
+  'Request for Culture and Arts Presentation, Intermission',
+  'Trainer Evaluation Form',
+  'Audience Evaluation',
+  "Performer's Profile Form",
+  "Parent's Guardian's Consent Form (Waiver)"
+];
+
+export const OCA_LOGO = '/assets/images/logo-oca.png';
+
+export const CULTURAL_GROUPS = [
+  {
+    name: 'BatStateU-TNEU Band',
+    description: 'The university band of BatStateU TNEU.',
+    logoUrl: '/assets/images/band.png'
+  },
+  {
+    name: 'BatStateU Ad Libitum Chorus',
+    description: 'The university chorus of the Office of Culture and Arts.',
+    logoUrl: '/assets/images/ad-libitum.png'
+  },
+  {
+    name: 'BatState-U Dulaang Batangan',
+    description: 'The student theater group of the Office of Culture and Arts.',
+    logoUrl: '/assets/images/dulaang-batangan.png'
+  },
+  {
+    name: 'BATSTATEU RONDALLA',
+    description: 'The university rondalla group of BatStateU TNEU.',
+    logoUrl: '/assets/images/rondalla.png'
+  },
+  {
+    name: 'DIWAYANIS DANCE THEATER',
+    description: 'A dance theater group under the Office of Culture and Arts.',
+    logoUrl: '/assets/images/diwayanis.png'
+  },
+  {
+    name: 'Indak Yaman Dance Varsity',
+    description: 'The university dance varsity representing BatStateU TNEU.',
+    logoUrl: '/assets/images/indak-yaman.png'
+  },
+  {
+    name: 'Sikha BatStateU-TNEU',
+    description: 'A cultural group of BatStateU TNEU.',
+    logoUrl: '/assets/images/sikha.png'
+  }
 ];
 
 export const REQUIREMENT_TITLES = {

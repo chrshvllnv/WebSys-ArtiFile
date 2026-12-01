@@ -1,6 +1,6 @@
 import api from '../../core/api.js';
 import {
-  icon, escapeHtml, statusBadge, initials, formatDate, toast, loadingState, emptyState, adminShell
+  icon, escapeHtml, statusBadge, initials, formatDate, toast, loadingState, emptyState, adminShell, logoMark
 } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
 import { STUDENT_TABS, CONTACT } from '../../core/constants.js';
@@ -29,7 +29,7 @@ export function render() {
   <div class="student-dashboard">
     <header class="student-topbar">
       <a class="public-brand public-brand--light" href="/student" data-link>
-        <span class="brand-mark brand-mark--light">A</span>
+        ${logoMark('brand-mark--light')}
         <span><strong>ArtiFile</strong><small>OCA Records System</small></span>
       </a>
       <div class="student-topbar__actions">

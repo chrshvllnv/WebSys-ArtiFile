@@ -15,13 +15,45 @@ const demoMode = process.env.SEED_SAMPLE_DATA !== 'false';
 const resetDemoPasswords = process.env.RESET_DEMO_PASSWORDS === 'true';
 
 const CULTURAL_GROUPS = [
-  'BatStateU Ad Libitum Chorus',
-  'BatStateU-TNEU Indak Yaman Dance Varsity',
-  'BatStateU-TNEU Dulaang Batangan',
-  'BatStateU-TNEU Band',
-  'Diwayanis Dance Theater',
-  'Sikha BatStateU-TNEU',
-  'BatStateU Rondalla'
+  {
+    name: 'BatStateU Ad Libitum Chorus',
+    description: 'The university chorus of the Office of Culture and Arts.',
+    logoUrl: '/assets/images/ad-libitum.png'
+  },
+  {
+    name: 'Indak Yaman Dance Varsity',
+    description: 'The university dance varsity representing BatStateU TNEU.',
+    logoUrl: '/assets/images/indak-yaman.png',
+    aliases: ['BatStateU-TNEU Indak Yaman Dance Varsity']
+  },
+  {
+    name: 'BatState-U Dulaang Batangan',
+    description: 'The student theater group of the Office of Culture and Arts.',
+    logoUrl: '/assets/images/dulaang-batangan.png',
+    aliases: ['BatStateU-TNEU Dulaang Batangan']
+  },
+  {
+    name: 'BatStateU-TNEU Band',
+    description: 'The university band of BatStateU TNEU.',
+    logoUrl: '/assets/images/band.png'
+  },
+  {
+    name: 'DIWAYANIS DANCE THEATER',
+    description: 'A dance theater group under the Office of Culture and Arts.',
+    logoUrl: '/assets/images/diwayanis.png',
+    aliases: ['Diwayanis Dance Theater']
+  },
+  {
+    name: 'Sikha BatStateU-TNEU',
+    description: 'A cultural group of BatStateU TNEU.',
+    logoUrl: '/assets/images/sikha.png'
+  },
+  {
+    name: 'BATSTATEU RONDALLA',
+    description: 'The university rondalla group of BatStateU TNEU.',
+    logoUrl: '/assets/images/rondalla.png',
+    aliases: ['BatStateU Rondalla']
+  }
 ];
 
 const REQUIREMENTS = [
@@ -58,15 +90,20 @@ const REQUIREMENTS = [
 ];
 
 const FORMS = [
-  ['audition_criteria', 'Audition Criteria for the Selection of Culture and Arts Performers Form'],
-  ['pathfit_exemption', 'PathFIT Exemption Form'],
-  ['pathfit_certification', 'Certification for Expanded PathFIT Course Exemption'],
-  ['stipend_application', 'Application for Stipend Form'],
-  ['property_borrowing', 'Culture and Arts Property Borrowing Form'],
-  ['presentation_request', 'Request for Culture and Arts Presentation/Intermission Form'],
-  ['trainer_evaluation', "Trainer's Evaluation Form"],
-  ['audience_evaluation', 'Audience Evaluation Form']
+  ['audition_criteria', 'Audition Criteria for the Selection of Culture and Arts Performers', '1. Audition Criteria for the Selection of Culture and Arts Performers.doc'],
+  ['pathfit_exemption', 'PathFIT Exemption Form', '2. PathFIT Exemption Form.docx'],
+  ['pathfit_certification', 'Certification for Expanded PathFIT Course Exemption', '3. Certification for Expanded PathFIT Course Exemption.docx'],
+  ['stipend_application', 'Application for Stipend Form', '4. Application for Stipend Form.docx'],
+  ['property_borrowing', 'Culture and Arts Property Borrowing Form', '5. Culture and Arts Property Borrowing Form.doc'],
+  ['presentation_request', 'Request for Culture and Arts Presentation, Intermission', '6. Request for Culture and Arts Presentation, Intermission.doc'],
+  ['trainer_evaluation', 'Trainer Evaluation Form', '7. Trainer Evaluation Form.doc'],
+  ['audience_evaluation', 'Audience Evaluation', '8. Audience Evaluation.doc'],
+  ['performer_profile_form', "Performer's Profile Form", "9. Performer's Profile Form.doc"],
+  ['parent_guardian_waiver', "Parent's Guardian's Consent Form (Waiver)", "10. PARENT'S GUARDIAN'S CONSENT FORM (WAIVER).docx"]
 ];
+
+const MANUAL_FILE = 'CULTURE-AND-ARTS-MANUAL.pdf';
+const CERTIFICATE_TEMPLATE = 'Certificate of Membership.doc';
 
 async function main() {
   console.log('Seeding ArtiFile database...');
@@ -114,11 +151,35 @@ async function main() {
     console.log(`Admin created: ${admin.email}`);
   }
 
-  for (const name of CULTURAL_GROUPS) {
+  for (const group of CULTURAL_GROUPS) {
+    // Rename legacy group names in place so logos do not create duplicates.
+    let existing = await prisma.culturalGroup.findUnique({ where: { name: group.name } });
+    if (!existing) {
+      for (const alias of group.aliases || []) {
+        const legacy = await prisma.culturalGroup.findUnique({ where: { name: alias } });
+        if (legacy) {
+          existing = await prisma.culturalGroup.update({
+            where: { id: legacy.id },
+            data: { name: group.name }
+          });
+          break;
+        }
+      }
+    }
+
     await prisma.culturalGroup.upsert({
-      where: { name },
-      update: { isActive: true },
-      create: { name, isActive: true }
+      where: { name: group.name },
+      update: {
+        isActive: true,
+        description: group.description,
+        logoUrl: group.logoUrl
+      },
+      create: {
+        name: group.name,
+        isActive: true,
+        description: group.description,
+        logoUrl: group.logoUrl
+      }
     });
   }
   console.log(`Cultural groups ready: ${CULTURAL_GROUPS.length}`);
@@ -151,46 +212,50 @@ async function main() {
     });
   }
 
+  const manualData = {
+    kind: 'MANUAL',
+    title: 'Culture and Arts Manual',
+    description: 'Culture and Arts Manual of the Office of Culture and Arts.',
+    fileName: MANUAL_FILE,
+    externalUrl: encodeURI(`/assets/forms/${MANUAL_FILE}`),
+    sortOrder: 1,
+    isActive: true
+  };
   await prisma.resource.upsert({
     where: { key: 'oca_manual' },
-    update: {
-      kind: 'MANUAL',
-      title: 'OCA File',
-      description: 'Culture and Arts Manual of the Office of Culture and Arts.',
-      sortOrder: 1
-    },
-    create: {
-      key: 'oca_manual',
-      kind: 'MANUAL',
-      title: 'OCA File',
-      description: 'Culture and Arts Manual of the Office of Culture and Arts.',
-      sortOrder: 1
-    }
+    update: manualData,
+    create: { key: 'oca_manual', ...manualData }
   });
 
+  const certificateData = {
+    kind: 'CERTIFICATE',
+    title: 'Certificate of Membership',
+    description: 'Issued automatically after the audition and admin approval. The blank office template is also available here.',
+    fileName: CERTIFICATE_TEMPLATE,
+    externalUrl: encodeURI(`/assets/forms/${CERTIFICATE_TEMPLATE}`),
+    sortOrder: 1,
+    isActive: true
+  };
   await prisma.resource.upsert({
     where: { key: 'certificate_of_membership' },
-    update: {
-      kind: 'CERTIFICATE',
-      title: 'Certificate of Membership',
-      description: 'Official Certificate of Membership issued by OCA.',
-      sortOrder: 1
-    },
-    create: {
-      key: 'certificate_of_membership',
-      kind: 'CERTIFICATE',
-      title: 'Certificate of Membership',
-      description: 'Official Certificate of Membership issued by OCA.',
-      sortOrder: 1
-    }
+    update: certificateData,
+    create: { key: 'certificate_of_membership', ...certificateData }
   });
 
   let order = 1;
-  for (const [key, title] of FORMS) {
+  for (const [key, title, fileName] of FORMS) {
+    const data = {
+      kind: 'FORM',
+      title,
+      fileName,
+      externalUrl: encodeURI(`/assets/forms/${fileName}`),
+      sortOrder: order,
+      isActive: true
+    };
     await prisma.resource.upsert({
       where: { key },
-      update: { kind: 'FORM', title, sortOrder: order },
-      create: { key, kind: 'FORM', title, sortOrder: order }
+      update: data,
+      create: { key, ...data }
     });
     order += 1;
   }

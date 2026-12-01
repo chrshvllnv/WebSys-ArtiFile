@@ -11,5 +11,6 @@ router.get('/', asyncHandler(resources.getResources));
 router.get('/events', asyncHandler(resources.getEvents));
 router.get('/cultural-groups', asyncHandler(resources.getCulturalGroups));
 router.get('/contact', asyncHandler(resources.getContactDetails));
+router.get('/:key/file', asyncHandler(resources.getResourceFile));
 
 module.exports = router;

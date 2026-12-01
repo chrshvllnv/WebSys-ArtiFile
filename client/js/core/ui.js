@@ -1,3 +1,5 @@
+import { OCA_LOGO } from './constants.js';
+
 export function escapeHtml(value) {
   if (value === undefined || value === null) return '';
   return String(value)
@@ -91,6 +93,10 @@ const ICON_PATHS = {
   layer: '<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>',
   logo: '<path d="M4 20 12 4l8 16"/><path d="M7.5 14h9"/>'
 };
+
+export function logoMark(modifier = '') {
+  return `<span class="brand-mark brand-mark--image ${modifier}"><img src="${OCA_LOGO}" alt="Office of Culture and Arts logo" /></span>`;
+}
 
 export function icon(name, size = 18, label = '') {
   const path = ICON_PATHS[name] || ICON_PATHS.info;
@@ -221,7 +227,7 @@ const ADMIN_NAV = [
     section: 'Engagement',
     items: [
       { path: '/admin/events', label: 'Calendar of Activities', icon: 'calendar' },
-      { path: '/admin/events#forms', label: 'Forms', icon: 'forms' }
+      { path: '/admin/forms', label: 'Forms', icon: 'forms' }
     ]
   },
   {
@@ -238,7 +244,8 @@ export function adminShell({ title, subtitle = '', active = '', content = '', ac
       const isActive = active === item.path
         || (item.path === '/admin/applicants' && active.startsWith('/admin/applicants'))
         || (item.path === '/admin/documents' && active.startsWith('/admin/documents'))
-        || (item.path === '/admin/events' && active.startsWith('/admin/events'));
+        || (item.path === '/admin/events' && active.startsWith('/admin/events'))
+        || (item.path === '/admin/forms' && active.startsWith('/admin/forms'));
       return `<a class="admin-nav__item ${isActive ? 'is-active' : ''}" href="${item.path}" ${isActive ? 'aria-current="page"' : ''} data-link>${icon(item.icon, 18)}<span>${escapeHtml(item.label)}</span></a>`;
     }).join('');
     return `<div class="admin-nav__group"><span class="admin-nav__label">${escapeHtml(group.section)}</span>${items}</div>`;
@@ -250,7 +257,7 @@ export function adminShell({ title, subtitle = '', active = '', content = '', ac
   <div class="admin-layout">
     <aside class="admin-sidebar" id="admin-sidebar">
       <div class="admin-sidebar__brand">
-        <span class="brand-mark">A</span>
+        ${logoMark()}
         <div><strong>ArtiFile</strong><small>OCA Records System</small></div>
       </div>
       <nav class="admin-nav">${nav}</nav>

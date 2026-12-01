@@ -948,6 +948,297 @@ textarea {
   color: var(--ink-soft);
 }
 
+/* --------------------------------------------------------------------------
+   Layout fixes requested for the admin and student accounts.
+   -------------------------------------------------------------------------- */
+
+/* Admin sidebar: give the log out option the same breathing room as the
+   menu items directly above it. */
+.admin-sidebar__footer {
+  padding: 12px 12px 16px;
+}
+
+.admin-sidebar__footer .admin-sidebar__role {
+  padding: 8px 12px 10px;
+}
+
+.admin-sidebar__footer .admin-nav__item {
+  margin-top: 2px;
+  padding: 11px 12px;
+}
+
+/* Edit Profile and other student sub-pages should line up with the dashboard
+   content instead of being inset further on the left and right. */
+.student-sub-page {
+  max-width: 1320px;
+  padding-left: clamp(18px, 4vw, 44px);
+  padding-right: clamp(18px, 4vw, 44px);
+}
+
+.student-sub-page .form-card,
+.student-sub-page .card {
+  width: 100%;
+}
+
+.student-sub-page .form-card .card__header,
+.student-sub-page .form-card .form-grid {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Notification icon and count: the count sits underneath the bell with its
+   own padding instead of overlapping the icon. */
+.notification-pill {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0 0 6px;
+  border-radius: 11px;
+  flex: 0 0 auto;
+}
+
+.notification-pill .icon {
+  margin-top: -5px;
+}
+
+.notification-pill__count {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 18px;
+  height: 15px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Notifications page spacing for both roles. */
+.notification-list {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px 20px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.notification-item__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.notification-item__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 6px;
+}
+
+.notification-item__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+}
+
+.notification-item__top h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.notification-item__top time {
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+}
+
+.notification-item__body p {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 600px) {
+  .notification-list { padding: 12px; }
+  .notification-item { padding: 12px; }
+}
+
+/* Office of Culture and Arts branding in place of the letter mark. */
+.brand-mark--image {
+  overflow: hidden;
+  padding: 0;
+  background: var(--white);
+}
+
+.brand-mark--image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+}
+
+.brand-mark--image.brand-mark--light,
+.admin-sidebar .brand-mark--image,
+.student-topbar .brand-mark--image {
+  background: var(--white);
+}
+
+/* Landing page cultural groups. */
+.cultural-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  padding: 0 clamp(18px, 4vw, 52px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.cultural-group-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.cultural-group-card img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+
+.cultural-group-card h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--maroon-900);
+  font-weight: 800;
+}
+
+.cultural-group-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.post-audition-form .form-grid {
+  padding: 0 20px;
+}
+
+.profile-input-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.profile-input-table th,
+.profile-input-table td {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.profile-input-table th {
+  background: var(--surface-muted);
+  font-size: 0.8rem;
+  color: var(--maroon-900);
+}
+
+.profile-input-table input,
+.profile-input-table select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font-size: 0.85rem;
+}
+
+.profile-input-table input[type='checkbox'] {
+  width: auto;
+}
+
+.resource-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.req-card--wide {
+  grid-column: 1 / -1;
+}
+
+.post-audition-form .field--full {
+  grid-column: 1 / -1;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 6px;
+}
+
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--maroon-700);
+}
+
+.post-audition-form h4 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--maroon-900);
+  font-weight: 800;
+}
+
+.post-audition-form .form-actions {
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.post-audition-form .form-actions .muted {
+  font-size: 0.82rem;
+}
+
 .state .icon {
   color: var(--maroon-600);
 }

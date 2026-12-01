@@ -10,10 +10,13 @@ const { logActivity } = require('../utils/activity');
 const { deriveApplicationStatus } = require('../utils/derived-status');
 const { sendMail } = require('../config/mailer');
 const { AppError } = require('../middleware/error');
+const { issueCertificate } = require('../utils/certificates');
 
 const GROUP_SELECT = {
   id: true,
   name: true,
+  description: true,
+  logoUrl: true,
   isActive: true
 };
 
@@ -329,9 +332,22 @@ async function updateApplicantStatus(req, res) {
   });
 
   if (data.status === 'ACCEPTED') {
+    // Passing the audition and being approved by the admin issues the
+    // Certificate of Membership automatically, using the approved date as the
+    // start of membership.
+    let certificateIssued = false;
+    try {
+      await issueCertificate(student.userId, updated.decidedAt || new Date());
+      certificateIssued = true;
+    } catch (error) {
+      console.error('Certificate generation failed:', error.message);
+    }
+
     await notify(student.userId, {
       title: 'Application accepted',
-      message: 'Your application has been ACCEPTED. Your post-audition requirement (Performer’s Profile) is now unlocked.',
+      message: certificateIssued
+        ? 'Your application has been ACCEPTED. Your post-audition requirement (Performer’s Profile) is unlocked and your Certificate of Membership has been issued.'
+        : 'Your application has been ACCEPTED. Your post-audition requirement (Performer’s Profile) is now unlocked.',
       type: 'POST_AUDITION_UNLOCKED',
       link: '/student/requirements?category=POST_AUDITION'
     });
@@ -582,7 +598,14 @@ async function createCulturalGroup(req, res) {
     throw new AppError('A cultural group with that name already exists.', 409);
   }
 
-  const group = await prisma.culturalGroup.create({ data: { name, isActive: true } });
+  const group = await prisma.culturalGroup.create({
+    data: {
+      name,
+      description: req.body.description ? String(req.body.description).trim() : null,
+      logoUrl: req.body.logoUrl ? String(req.body.logoUrl).trim() : null,
+      isActive: true
+    }
+  });
 
   await logActivity({
     actorId: req.user.id,
@@ -607,7 +630,16 @@ async function updateCulturalGroup(req, res) {
 
   const group = await prisma.culturalGroup.update({
     where: { id },
-    data: { name, isActive }
+    data: {
+      name,
+      isActive,
+      description: req.body.description === undefined
+        ? undefined
+        : (req.body.description ? String(req.body.description).trim() : null),
+      logoUrl: req.body.logoUrl === undefined
+        ? undefined
+        : (req.body.logoUrl ? String(req.body.logoUrl).trim() : null)
+    }
   });
 
   await logActivity({
@@ -916,7 +948,43 @@ async function deleteResource(req, res) {
   return res.status(200).json({ success: true, message: 'Resource removed.', data: resource });
 }
 
+async function uploadResourceFile(req, res) {
+  const id = String(req.params.id);
+  const resource = await prisma.resource.findUnique({ where: { id } });
+  if (!resource) {
+    throw new AppError('Resource not found.', 404);
+  }
+  if (!req.file || !req.file.filename) {
+    throw new AppError('No file was uploaded.', 400);
+  }
+
+  const updated = await prisma.resource.update({
+    where: { id },
+    data: {
+      fileKey: req.file.filename,
+      fileName: req.file.originalname,
+      externalUrl: null
+    }
+  });
+
+  await logActivity({
+    actorId: req.user.id,
+    action: 'UPLOAD_RESOURCE_FILE',
+    entityType: 'RESOURCE',
+    entityId: resource.id,
+    details: `Uploaded ${req.file.originalname} for ${resource.title}.`,
+    req
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: 'Resource file uploaded successfully.',
+    data: updated
+  });
+}
+
 module.exports = {
+  uploadResourceFile,
   getDashboard,
   getApplicants,
   getApplicantById,

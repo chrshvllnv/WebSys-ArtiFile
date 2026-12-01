@@ -4,6 +4,7 @@ const documents = require('../controllers/document.controller');
 const { authenticate } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/rbac');
 const { asyncHandler } = require('../middleware/error');
+const { makeResourceUpload } = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -33,6 +34,7 @@ router.delete('/events/:id', asyncHandler(admin.deleteEvent));
 router.get('/resources', asyncHandler(admin.getResources));
 router.post('/resources', asyncHandler(admin.createResource));
 router.put('/resources/:id', asyncHandler(admin.updateResource));
+router.post('/resources/:id/file', makeResourceUpload('file'), asyncHandler(admin.uploadResourceFile));
 router.delete('/resources/:id', asyncHandler(admin.deleteResource));
 
 module.exports = router;

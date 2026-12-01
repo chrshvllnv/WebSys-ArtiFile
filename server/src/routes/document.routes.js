@@ -11,6 +11,8 @@ router.use(authenticate);
 
 router.get('/', requireAdmin, asyncHandler(documents.adminListDocuments));
 router.get('/my-documents', requireStudent, asyncHandler(documents.myDocuments));
+router.post('/profile/generate', requireStudent, asyncHandler(documents.generateProfile));
+router.get('/profile/data', requireStudent, asyncHandler(documents.getProfileData));
 
 router.post(
   '/upload',

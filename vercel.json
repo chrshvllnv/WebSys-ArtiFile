@@ -17,12 +17,12 @@
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     },
     {
-      "source": "/((?!api/|css/|js/).*)",
+      "source": "/((?!api/|assets/|css/|js/).*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/((?!api/|css/|js/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|css/|js/).*)", "destination": "/index.html" }
   ]
 }
