@@ -17,9 +17,26 @@ function buildGroups() {
   return CULTURAL_GROUPS.map((group) => ({ ...group }));
 }
 
+const RPAG_PATTERNS = [
+  ['ad libitum', '<path d="M37 78V28c0-11 13-13 13-3 0 8-12 8-12 0 0-8 12-9 12-1v40c0 11-16 13-16 4 0-6 8-9 16-9"/><path d="M63 40v31c0 8 13 8 13 1 0-6-8-8-13-5"/><path d="M20 45h78M20 55h78M20 65h78"/>'],
+  ['dulaang batangan', '<path d="M13 18h94M20 18v65h80V18M20 18 10 82M100 18l10 64M10 82h100"/><path d="M34 38c0-9 25-9 25 0v19c0 9-25 9-25 0zM64 38c0-9 25-9 25 0v19c0 9-25 9-25 0z"/><path d="M39 47h5m8 0h3m-14 6 10 4 5-4m9-6h5m8 0h3m-14 4 5 4 10-4"/>'],
+  ['tneu band', '<path d="M19 48h39l12-10v28L58 56H19zM19 48l-8-8v24l8-8M70 45l13-8v37L70 66M83 47h12m-12 10h12m-12 10h12"/><circle cx="42" cy="79" r="13"/><path d="M29 79h26M42 66v26M96 27c-8 0-11 7-7 12l-8 30c-2 8 8 12 12 4l10-29c8-4 9-17-7-17z"/>'],
+  ['indak yaman', '<circle cx="59" cy="25" r="7"/><path d="m55 33-14 17 16 8 11-17M48 44 31 34M64 39l17-14M55 58 42 79M57 58l19 14M20 61c12-10 23-10 34-3m15-34c13-2 23 2 32 10M17 76c10 5 18 5 27 2"/>'],
+  ['rondalla', '<path d="M15 49C8 47 7 58 10 66c2 6 8 8 11 2 5-8 2-19-6-19zM38 49c-8-1-10 9-6 16 3 6 10 7 13 1 4-8 1-16-7-17zM60 51c-7 0-9 8-6 14 3 5 9 5 12 0 3-6 1-14-6-14zM82 49c-8-1-10 9-7 16 3 6 10 7 13 1 4-8 1-16-6-17zM104 47c-9 0-12 10-8 18 4 7 12 8 16 1 4-8 1-19-8-19z"/><path d="M15 49V13h-4m27 36V12h-4m26 39V15h-4m26 34V12h-4m26 35V10h-4M12 19h6m13 0h6m13 3h6m13-3h6m13 1h6M10 58h11m11 1h13m9 0h12m10-1h12m7 0h16M15 53v12m23-12v11m22-10v9m22-11v11m22-14v17M15 58l2 2m21-2 2 2m20-2 2 2m20-2 2 2m20-2 2 2"/>'],
+  ['diwayanis', '<circle cx="35" cy="25" r="6"/><circle cx="78" cy="25" r="6"/><path d="m35 32-10 14 10 8 12-13m31-9 10 14-10 8-12-13M25 51l-7 17 27 2 2-18m20 0-2 18 27-2-8-17M35 70 23 84m22-14 4 14m29-14 13 14M68 70l-4 14M10 63h100M15 70h90M19 77h82M48 36l-9-10m29 10 9-10M53 31l-8-8m19 8 8-8M16 43l-8-8m8 8 2-11m-2 11 9-6m60 6 8-8m-8 8-2-11m2 11-9-6M29 60l9 1m34-1 9 1"/>'],
+  ['sikha', '<path d="m28 74 34-47 8 6-34 47-12 5zM58 31l7-10 10 7-7 10M48 63c11-10 22-10 35-2-12 1-19 6-25 16 0-6-4-11-10-14zM17 39c12-7 21-7 31-2-9 3-15 7-20 15-1-6-5-10-11-13zM79 67c9-7 17-8 26-5-6 4-10 9-12 16-3-5-7-9-14-11zM23 29c-3-7 3-13 9-10 5-8 14-4 13 3 8 5 4 14-4 14H29c-3 0-5-3-6-7z"/>']
+];
+
+function groupPattern(name) {
+  const groupName = String(name || '').toLowerCase();
+  const pattern = RPAG_PATTERNS.find(([key]) => groupName.includes(key));
+  return pattern ? `<svg class="cultural-group-card__pattern" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pattern[1]}</svg>` : '';
+}
+
 function groupCard(group) {
   return `
     <article class="cultural-group-card">
+      ${groupPattern(group.name)}
       ${group.logoUrl ? `<img src="${escapeHtml(group.logoUrl)}" alt="${escapeHtml(group.name)} logo" loading="lazy" />` : `<span class="resource-card__icon">${icon('logo', 26)}</span>`}
       <h3>${escapeHtml(group.name)}</h3>
       <p class="cultural-group-card__desc">${escapeHtml(group.description || 'A cultural group of the Office of Culture and Arts.')}</p>
