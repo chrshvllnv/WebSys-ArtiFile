@@ -78,9 +78,20 @@
     flex-wrap: wrap;
   }
 
+  .public-nav a.is-active:not(.btn)::after {
+    bottom: -3px;
+  }
+
   .feature-grid,
-  .steps {
+  .steps,
+  .workflow-grid,
+  .cultural-group-row--two,
+  .cultural-group-row--three {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__title-system {
+    max-width: 100%;
   }
 
   .public-footer {

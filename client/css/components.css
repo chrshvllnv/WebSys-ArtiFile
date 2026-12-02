@@ -212,6 +212,23 @@
   place-content: center;
 }
 
+.feature-card__icon, .workflow-step__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--maroon-700);
+}
+
+.feature-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--maroon-100);
+  margin-bottom: 14px;
+}
+
+.uicon { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+
 .summary-card strong {
   display: block;
   font-size: 1.5rem;

@@ -58,11 +58,6 @@
   color: var(--white);
 }
 
-.institution-strip__identity span,
-.institution-strip__office {
-  color: rgba(255, 255, 255, 0.7);
-}
-
 .institution-strip__office {
   margin-left: auto;
   text-transform: uppercase;
@@ -70,6 +65,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .public-shell,
@@ -91,6 +87,28 @@
 .public-nav a {
   color: var(--ink-soft);
   font-weight: 650;
+  position: relative;
+}
+
+.public-nav a.is-active:not(.btn) {
+  color: var(--maroon-800);
+}
+
+.public-nav a.is-active:not(.btn)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: var(--maroon-700);
+  border-radius: 2px;
+}
+
+.public-nav .btn.public-nav__register,
+.public-nav .btn.public-nav__register:hover,
+.public-nav .btn.public-nav__register:focus-visible {
+  color: #fff;
 }
 
 .public-brand strong {
@@ -121,7 +139,7 @@
 }
 
 .hero__content {
-  max-width: 760px;
+  max-width: 860px;
 }
 
 .hero__eyebrow {
@@ -131,15 +149,41 @@
   letter-spacing: 0.06em;
 }
 
-.hero h1 {
-  font-size: clamp(2.15rem, 4.6vw, 3.45rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+.hero__title {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
 }
 
-.hero p {
+.hero__title-brand {
+  display: block;
+  font-size: clamp(2.8rem, 7vw, 4.8rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  font-weight: 900;
+  color: var(--maroon-900);
+}
+
+.hero__title-system {
+  display: block;
+  font-size: clamp(1.3rem, 2.7vw, 2.15rem);
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.hero__lead, .hero p {
   color: var(--ink-soft);
   font-size: 1.06rem;
+  max-width: 680px;
+}
+
+.hero .btn--ghost {
+  background: rgba(255,255,255,0.75);
 }
 
 .hero-card {
@@ -959,6 +1003,105 @@ textarea {
    Layout fixes requested for the admin and student accounts.
    -------------------------------------------------------------------------- */
 
+/* Workflow grid */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.workflow-step {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 20px;
+  box-shadow: 0 2px 10px rgba(43, 23, 27, 0.05);
+  border-top: 4px solid var(--maroon-700);
+}
+
+.workflow-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.workflow-step__num {
+  display: inline-grid;
+  place-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--maroon-700);
+  color: #fff;
+  font-weight: 800;
+}
+
+.workflow-step__icon {
+  color: var(--maroon-700);
+}
+
+.workflow-step h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  color: var(--maroon-900);
+}
+
+.workflow-step p {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.workflow-step__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--maroon-800);
+  background: var(--maroon-100);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.workflow-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: var(--surface-muted);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.workflow-stage__item {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.workflow-stage__item em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--maroon-800);
+}
+
+@media (max-width: 1024px) {
+  .workflow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .workflow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Admin sidebar: keep the footer and the log out option aligned with the
    padding used by the menu items above them. */
 .admin-sidebar__footer {
@@ -1112,22 +1255,40 @@ textarea {
   background: var(--white);
 }
 
-/* Landing page cultural groups. */
-.cultural-group-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
-  padding: 0 clamp(18px, 4vw, 52px);
+/* Landing page cultural groups (2-3-2 layout). */
+.cultural-group-layout {
   max-width: 1280px;
   margin: 0 auto;
+  padding: 0 clamp(18px, 4vw, 52px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cultural-group-row {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.cultural-group-row--two {
+  grid-template-columns: repeat(2, minmax(240px, 320px));
+  justify-content: center;
+}
+
+.cultural-group-row--three {
+  grid-template-columns: repeat(3, minmax(220px, 320px));
+  justify-content: center;
 }
 
 .cultural-group-card {
+  width: 100%;
+  max-width: 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 22px 16px;
+  padding: 24px 18px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--white);
@@ -1136,23 +1297,43 @@ textarea {
 }
 
 .cultural-group-card img {
-  width: 76px;
-  height: 76px;
+  width: 86px;
+  height: 86px;
   object-fit: contain;
 }
 
 .cultural-group-card h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   color: var(--maroon-900);
   font-weight: 800;
+  line-height: 1.35;
 }
 
-.cultural-group-card p {
+.cultural-group-card__desc {
   margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.5;
+  font-size: 0.86rem;
+  line-height: 1.55;
   color: var(--ink-soft);
+}
+
+.cultural-group-card__slogan {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--maroon-800);
+  font-weight: 600;
+}
+
+@media (max-width: 980px) {
+  .cultural-group-row--three,
+  .cultural-group-row--two {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
 }
 
 .post-audition-form .form-grid {

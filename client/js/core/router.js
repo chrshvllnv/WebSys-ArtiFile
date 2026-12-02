@@ -111,7 +111,19 @@ export async function render() {
     }
 
     bindGlobalLinks(app);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (url.hash) {
+      const target = document.getElementById(url.hash.replace('#', ''));
+      if (target) {
+        const header = document.querySelector('.public-header, .student-topbar, .admin-topbar');
+        const offset = (header ? header.getBoundingClientRect().height : 0) + 14;
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   } finally {
     isRendering = false;
   }
@@ -124,7 +136,35 @@ export function bindGlobalLinks(scope = document) {
     link.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
       const href = link.getAttribute('href');
-      if (!href || href.startsWith('http') || href.startsWith('#')) return;
+      if (!href || href.startsWith('http')) return;
+      if (href.startsWith('#')) {
+        event.preventDefault();
+        const target = document.getElementById(href.slice(1));
+        if (target) {
+          const header = document.querySelector('.public-header, .student-topbar, .admin-topbar');
+          const offset = (header ? header.getBoundingClientRect().height : 0) + 14;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          history.replaceState({}, '', `${window.location.pathname}${href}`);
+        }
+        return;
+      }
+      const url = new URL(href, window.location.origin);
+      const samePath = url.pathname === window.location.pathname;
+      if (samePath && url.hash) {
+        event.preventDefault();
+        const target = document.getElementById(url.hash.slice(1));
+        if (target) {
+          const header = document.querySelector('.public-header, .student-topbar, .admin-topbar');
+          const offset = (header ? header.getBoundingClientRect().height : 0) + 14;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          history.replaceState({}, '', `${url.pathname}${url.hash}${url.search}`);
+        } else {
+          navigate(href);
+        }
+        return;
+      }
       event.preventDefault();
       navigate(href);
     });

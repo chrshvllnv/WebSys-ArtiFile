@@ -161,6 +161,7 @@
 
 .public-section {
   padding: 76px clamp(20px, 6vw, 88px);
+  scroll-margin-top: 96px;
 }
 
 .public-section--tint {

@@ -41,11 +41,6 @@ export function formatBytes(bytes) {
 export function institutionStrip() {
   return `
   <div class="institution-strip" role="banner">
-    <span class="institution-strip__seal">BSU</span>
-    <div class="institution-strip__identity">
-      <strong>Batangas State University</strong>
-      <span>The National Engineering University · Alangilan Campus</span>
-    </div>
     <span class="institution-strip__office">Office of Culture and Arts</span>
   </div>`;
 }
@@ -104,6 +99,13 @@ export function icon(name, size = 18, label = '') {
     ? ` role="img" aria-label="${escapeHtml(label)}"`
     : ' aria-hidden="true"';
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"${accessible}>${path}</svg>`;
+}
+
+export function uicon(name, size = 24, label = '') {
+  const accessible = label
+    ? ` role="img" aria-label="${escapeHtml(label)}"`
+    : ' aria-hidden="true"';
+  return `<i class="fi ${escapeHtml(name)} uicon"${accessible} style="font-size:${Number(size)}px;line-height:1;"></i>`;
 }
 
 export function toneForStatus(status) {
