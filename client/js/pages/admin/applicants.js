@@ -23,7 +23,7 @@ export function render({ query = {} } = {}) {
   const me = getMe();
   return adminShell({
     title: 'Student Applicants',
-    subtitle: 'Search, filter, and manage applicant records',
+    subtitle: '',
     active: '/admin/applicants',
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
@@ -43,19 +43,20 @@ export async function mount() {
 }
 
 function filterHtml() {
-  const groupOptions = groups.map((group) => `<option value="${group.id}" ${filters.culturalGroupId === group.id ? 'selected' : ''}>${escapeHtml(group.name)}</option>`).join('');
+  const sortedGroups = [...groups].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+  const groupOptions = sortedGroups.map((group) => `<option value="${group.id}" ${filters.culturalGroupId === group.id ? 'selected' : ''}>${escapeHtml(group.name)}</option>`).join('');
   return `
   <div class="filter-bar">
     <div class="search-box">${icon('search', 17)}<input type="search" id="f-search" placeholder="Search name, email, or SR-CODE" value="${escapeHtml(searchDraft)}" /></div>
     <button class="btn btn--primary btn--sm" id="f-search-btn" type="button">${icon('search', 15)} Search</button>
     <select id="f-status"><option value="">All statuses</option>${APPLICATION_STATUSES.map((status) => `<option value="${status}" ${filters.status === status ? 'selected' : ''}>${escapeHtml(status.replace('_', ' '))}</option>`).join('')}</select>
     <select id="f-year"><option value="">All year levels</option>${YEAR_LEVELS.map((level) => `<option value="${level}" ${filters.yearLevel === level ? 'selected' : ''}>${level}</option>`).join('')}</select>
-    <select id="f-group"><option value="">All RPAG groups</option>${groupOptions}</select>
+    <select id="f-group"><option value="">All RPAG Groups</option>${groupOptions}</select>
     <select id="f-sort">
-      <option value="createdAt" ${filters.sortBy === 'createdAt' ? 'selected' : ''}>Registration date</option>
+      <option value="createdAt" ${filters.sortBy === 'createdAt' ? 'selected' : ''}>Registration Date</option>
       <option value="fullName" ${filters.sortBy === 'fullName' ? 'selected' : ''}>Name</option>
-      <option value="yearLevel" ${filters.sortBy === 'yearLevel' ? 'selected' : ''}>Year level</option>
-      <option value="status" ${filters.sortBy === 'status' ? 'selected' : ''}>Application status</option>
+      <option value="yearLevel" ${filters.sortBy === 'yearLevel' ? 'selected' : ''}>Year Level</option>
+      <option value="status" ${filters.sortBy === 'status' ? 'selected' : ''}>Application Status</option>
     </select>
     <select id="f-dir"><option value="desc" ${filters.sortDir === 'desc' ? 'selected' : ''}>Descending</option><option value="asc" ${filters.sortDir === 'asc' ? 'selected' : ''}>Ascending</option></select>
     <button class="btn btn--ghost btn--sm" id="f-reset" type="button">${icon('refresh', 15)} Reset</button>

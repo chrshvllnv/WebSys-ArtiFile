@@ -49,19 +49,13 @@ async function loadTransactions() {
   }
 }
 
-function performanceChart(p) {
-  const within = Number(p.withinFiveMinutes || 0), over = Number(p.exceedingFiveMinutes || 0), max = Math.max(1, within, over);
-  const row = (label, count) => `<div class="bar-row"><span class="bar-row__label">${label}</span><div class="bar-row__track"><div class="bar-row__fill" style="width:${Math.max(2, (count / max) * 100)}%"></div></div><span class="bar-row__value">${count}</span></div>`;
-  return `<div class="bar-chart">${row('Within 5 minutes', within)}${row('Exceeding 5 minutes', over)}</div>`;
-}
-
 function filterHtml() {
   return `<div class="filter-bar">
-    <div class="search-box">${icon('search', 17)}<input type="search" id="b-search" placeholder="Search transaction, borrower, equipment" value="${escapeHtml(searchDraft)}" /></div>
+    <div class="search-box">${icon('search', 17)}<input type="search" id="b-search" placeholder="Search transaction, borrower, or equipment" value="${escapeHtml(searchDraft)}" /></div>
     <button class="btn btn--primary btn--sm" id="b-search-btn" type="button">${icon('search', 15)} Search</button>
     <input type="text" id="b-borrower" placeholder="Filter borrower" value="${escapeHtml(filters.borrower)}" style="max-width:170px" />
     <input type="text" id="b-equipment" placeholder="Filter equipment" value="${escapeHtml(filters.equipment)}" style="max-width:170px" />
-    <select id="b-status"><option value="">All statuses</option>${STATUSES.map((s) => `<option value="${s}" ${filters.status === s ? 'selected' : ''}>${s.replace('_', ' ')}</option>`).join('')}</select>
+    <select id="b-status"><option value="">All Statuses</option>${STATUSES.map((st) => `<option value="${st}" ${filters.status === st ? 'selected' : ''}>${st.charAt(0) + st.slice(1).toLowerCase()}</option>`).join('')}</select>
     <input type="date" id="b-from" value="${escapeHtml(filters.dateFrom)}" />
     <input type="date" id="b-to" value="${escapeHtml(filters.dateTo)}" />
     <button class="btn btn--ghost btn--sm" id="b-reset" type="button">${icon('refresh', 15)} Reset</button>
@@ -69,7 +63,7 @@ function filterHtml() {
 }
 
 function renderPage(root, items, meta, summary) {
-  const c = summary.cards || {}, p = summary.performance || {};
+  const c = summary.cards || {};
   root.innerHTML = `
     <div class="summary-grid">
       ${summaryCard('files', 'Total Borrowing Transactions', c.totalTransactions, 'maroon')}
@@ -79,16 +73,7 @@ function renderPage(root, items, meta, summary) {
       ${summaryCard('return', 'Returned Equipment', c.returnedEquipment, 'green')}
       ${summaryCard('overdue', 'Overdue Transactions', c.overdueTransactions, 'red')}
     </div>
-    <section class="card"><div class="card__header"><div><h2>Five-Minute Performance Monitoring</h2><p>Based on valid approval and recording timestamps</p></div></div>
-      <div class="summary-grid" style="padding:0 20px 20px;">
-        ${summaryCard('files', 'Total Recorded Transactions', p.totalRecordedTransactions, 'maroon')}
-        ${summaryCard('checkCircle', 'Completed Within 5 Minutes', p.withinFiveMinutes, 'green')}
-        ${summaryCard('alert', 'Exceeding 5 Minutes', p.exceedingFiveMinutes, 'red')}
-        ${summaryCard('clock', 'Average Recording Time', p.averageRecordingLabel || fmtSeconds(p.averageRecordingSeconds), 'blue', true)}
-        ${summaryCard('chart', 'Target Achievement Rate', `${Number(p.targetAchievementRate || 0).toFixed(1)}%`, 'maroon', true)}
-      </div>
-      <div class="chart-block" style="padding:0 20px 20px;">${performanceChart(p)}</div>
-    </section>
+
     <section class="card"><div class="card__header"><div><h2>Borrowing Records</h2><p>${meta.total} record(s)</p></div></div>
       <div style="padding:0 20px;">${filterHtml()}</div>
       <div class="table-wrap"><table class="table"><thead><tr><th>Transaction ID</th><th>Borrower</th><th>Equipment</th><th>Qty</th><th>Approval Date</th><th>Recording Date</th><th>Recording Time</th><th>Expected Return</th><th>Status</th><th>Action</th></tr></thead><tbody>
