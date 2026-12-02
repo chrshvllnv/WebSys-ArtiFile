@@ -168,6 +168,16 @@
   background: var(--dirty-white);
 }
 
+#features.public-section,
+#workflow.public-section,
+#cultural-groups.public-section--tint,
+.auth-shell--login .auth-shell__panel {
+  background-image: var(--banig-pattern);
+  background-size: 180px 180px;
+  background-repeat: repeat;
+  background-position: center;
+}
+
 .section-heading {
   max-width: 720px;
   margin: 0 auto 42px;
@@ -204,7 +214,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-.feature-card .icon {
+.feature-card .icon,
+.feature-card .feature-card__icon {
   color: var(--maroon-700);
   margin-bottom: 14px;
 }

@@ -13,7 +13,7 @@ export function render() {
     active: '/admin/activity-logs',
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
-    content: `<div id="activity-panel">${loadingState('Loading activity logs…')}</div>`
+    content: `<div id="activity-panel">${loadingState('Loading activity logs...')}</div>`
   });
 }
 
@@ -75,7 +75,7 @@ export function renderDocuments() {
     active: '/admin/documents',
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
-    content: `<div id="admin-documents">${loadingState('Loading documents…')}</div>`
+    content: `<div id="admin-documents">${loadingState('Loading document...')}</div>`
   });
 }
 

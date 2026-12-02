@@ -28,7 +28,7 @@ export function render({ query = {} } = {}) {
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
     content: `
-      <div id="applicants-panel">${loadingState('Loading applicants…')}</div>`
+      <div id="applicants-panel">${loadingState('Loading applicants...')}</div>`
   });
 }
 
@@ -50,7 +50,7 @@ function filterHtml() {
     <button class="btn btn--primary btn--sm" id="f-search-btn" type="button">${icon('search', 15)} Search</button>
     <select id="f-status"><option value="">All statuses</option>${APPLICATION_STATUSES.map((status) => `<option value="${status}" ${filters.status === status ? 'selected' : ''}>${escapeHtml(status.replace('_', ' '))}</option>`).join('')}</select>
     <select id="f-year"><option value="">All year levels</option>${YEAR_LEVELS.map((level) => `<option value="${level}" ${filters.yearLevel === level ? 'selected' : ''}>${level}</option>`).join('')}</select>
-    <select id="f-group"><option value="">All cultural groups</option>${groupOptions}</select>
+    <select id="f-group"><option value="">All RPAG groups</option>${groupOptions}</select>
     <select id="f-sort">
       <option value="createdAt" ${filters.sortBy === 'createdAt' ? 'selected' : ''}>Registration date</option>
       <option value="fullName" ${filters.sortBy === 'fullName' ? 'selected' : ''}>Name</option>
@@ -65,7 +65,7 @@ function filterHtml() {
 async function loadApplicants() {
   const panel = document.getElementById('applicants-panel');
   if (!panel) return;
-  panel.innerHTML = loadingState('Loading applicants…');
+  panel.innerHTML = loadingState('Loading applicants...');
 
   try {
     const response = await api.get('/admin/applicants', filters);
@@ -78,7 +78,7 @@ async function loadApplicants() {
         <div class="card__header"><div><h2>Registered Applicants</h2><p>${meta.total} record(s) found</p></div></div>
         <div class="table-wrap">
           <table class="table table--applicants">
-            <thead><tr><th>Applicant Name</th><th>Email Address</th><th>Phone</th><th>Course / Program</th><th>Year</th><th>Cultural Group</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Applicant Name</th><th>Email Address</th><th>Phone</th><th>Course / Program</th><th>Year</th><th>RPAG</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>
               ${items.length === 0
                 ? '<tr><td colspan="9" class="table__empty">No applicants match your filters.</td></tr>'

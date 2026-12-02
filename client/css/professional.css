@@ -6,6 +6,7 @@
   --surface: #ffffff;
   --surface-muted: #f5f1ea;
   --border-strong: #d8c9bd;
+  --banig-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23f7f3ec'/%3E%3Cg fill='none' stroke='%239a2735' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M0 24h96M0 48h96M0 72h96M24 0v96M48 0v96M72 0v96'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c7a37a' stroke-opacity='0.10' stroke-width='1.2'%3E%3Cpath d='M0 12l12-12M0 36l36-36M0 60l60-60M0 84l84-84M12 96l84-84M36 96l60-60M60 96l36-36M84 96l12-12'/%3E%3Cpath d='M96 12L84 0M96 36L60 0M96 60L36 0M96 84L12 0M84 96L0 12M60 96L0 36M36 96L0 60M12 96L0 84'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 :where(a, button, input, select, textarea):focus-visible {
@@ -224,7 +225,8 @@
   padding: 22px;
 }
 
-.feature-card > .icon {
+.feature-card > .icon,
+.feature-card > .feature-card__icon {
   box-sizing: content-box;
   width: 24px;
   height: 24px;
@@ -232,6 +234,9 @@
   border-radius: 12px;
   background: var(--maroon-100);
   color: var(--maroon-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .feature-card h3,
@@ -267,6 +272,12 @@
   background:
     radial-gradient(circle at 18% 78%, rgba(255, 255, 255, 0.10), transparent 34%),
     linear-gradient(155deg, var(--maroon-900) 0%, var(--maroon-700) 68%, var(--red-800) 100%);
+}
+
+.auth-shell--login .auth-shell__panel {
+  background:
+    var(--banig-pattern),
+    linear-gradient(180deg, rgba(255,255,255,0.88), rgba(245,241,234,0.94));
 }
 
 .auth-shell__brand .public-brand {

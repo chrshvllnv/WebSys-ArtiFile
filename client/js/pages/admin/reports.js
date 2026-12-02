@@ -11,7 +11,7 @@ export function render() {
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
     actions: `<button class="btn btn--ghost btn--sm" id="export-report" type="button">${icon('download', 15)} Export CSV</button>`,
-    content: `<div id="reports-panel">${loadingState('Generating reports…')}</div>`
+    content: `<div id="reports-panel">${loadingState('Generating reports...')}</div>`
   });
 }
 
@@ -68,10 +68,10 @@ export async function mount() {
       </div>
 
       <section class="card">
-        <div class="card__header"><div><h2>Applicants by Cultural Group</h2><p>Registration distribution</p></div></div>
+        <div class="card__header"><div><h2>Applicants by RPAG</h2><p>Registration distribution</p></div></div>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Cultural Group</th><th>Applicants</th><th>Share</th></tr></thead>
+            <thead><tr><th>RPAG</th><th>Applicants</th><th>Share</th></tr></thead>
             <tbody>
               ${groups.length === 0
                 ? '<tr><td colspan="3" class="table__empty">No applicants registered yet.</td></tr>'
@@ -115,7 +115,7 @@ function exportCsv(data) {
   const lines = ['Section,Label,Count'];
   data.applications.forEach((item) => lines.push(`Application Status,${item.status},${item.count}`));
   data.documents.forEach((item) => lines.push(`Document Status,${item.status},${item.count}`));
-  data.groups.forEach((item) => lines.push(`Cultural Group,${item.name},${item.count}`));
+  data.groups.forEach((item) => lines.push(`RPAG,${item.name},${item.count}`));
   data.monthly.forEach((item) => lines.push(`Monthly Submissions,${item.month},${item.count}`));
 
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });

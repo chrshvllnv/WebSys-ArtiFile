@@ -11,7 +11,7 @@ export function render() {
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
     content: `
-      <div id="admin-dashboard">${loadingState('Calculating dashboard figures…')}</div>`
+      <div id="admin-dashboard">${loadingState('Calculating dashboard figures...')}</div>`
   });
 }
 
@@ -48,13 +48,13 @@ export async function mount() {
 
       <div class="dash-columns">
         <section class="card">
-          <div class="card__header"><div><h2>Applicants by Cultural Group</h2><p>Live counts from the database</p></div></div>
+          <div class="card__header"><div><h2>Applicants by RPAG</h2><p>Live counts from the database</p></div></div>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>Cultural Group</th><th>Total</th><th>Pending</th><th>Accepted</th><th>Rejected</th><th>Docs</th><th>Review</th><th>Revision</th><th>Incomplete</th></tr></thead>
+              <thead><tr><th>RPAG</th><th>Total</th><th>Pending</th><th>Accepted</th><th>Rejected</th><th>Docs</th><th>Review</th><th>Revision</th><th>Incomplete</th></tr></thead>
               <tbody>
                 ${groups.length === 0
-                  ? '<tr><td colspan="9" class="table__empty">No cultural groups configured.</td></tr>'
+                  ? '<tr><td colspan="9" class="table__empty">No RPAG groups configured.</td></tr>'
                   : groups.map((group) => `
                     <tr>
                       <td><a href="/admin/applicants?culturalGroupId=${group.id}" data-link><strong>${escapeHtml(group.name)}</strong></a></td>

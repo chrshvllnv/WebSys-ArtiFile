@@ -82,7 +82,7 @@ a:hover { text-decoration: underline; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 
-.icon { flex-shrink: 0; vertical-align: middle; }
+.icon, .uicon { flex-shrink: 0; vertical-align: middle; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 
 .muted { color: var(--ink-faint); font-size: 0.85rem; }
 
@@ -160,7 +160,10 @@ textarea { resize: vertical; }
 .input-with-icon__action {
   position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
   border: 0; background: none; color: var(--ink-soft); padding: 4px;
+  display: inline-grid; place-items: center; cursor: pointer; line-height: 1;
 }
+.input-with-icon--password input { padding-right: 44px; }
+.input-with-icon__action:hover { color: var(--maroon-700); }
 
 .checkbox { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-soft); }
 .checkbox input { width: auto; accent-color: var(--maroon-700); }

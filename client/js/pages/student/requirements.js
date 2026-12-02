@@ -11,7 +11,7 @@ export function render() {
       <h1>Requirements</h1>
       <p>Upload, replace, and monitor each submitted document.</p>
     </div>
-    <div id="requirements-panel">${loadingState('Loading requirements…')}</div>
+    <div id="requirements-panel">${loadingState('Loading requirements...')}</div>
   </div>`;
 }
 
@@ -22,7 +22,7 @@ export async function mount({ query = {} } = {}) {
 }
 
 export async function renderPanel(container, options = {}) {
-  container.innerHTML = loadingState('Loading requirements…');
+  container.innerHTML = loadingState('Loading requirements...');
 
   let requirements;
   try {

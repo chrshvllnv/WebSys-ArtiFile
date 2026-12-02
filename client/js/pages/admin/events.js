@@ -12,7 +12,7 @@ export function renderCalendar() {
     active: '/admin/events',
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
-    content: `<div id="admin-events-page">${loadingState('Loading calendar…')}</div>`
+    content: `<div id="admin-events-page">${loadingState('Loading calendar...')}</div>`
   });
 }
 
@@ -58,7 +58,7 @@ export function renderForms() {
     active: '/admin/forms',
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
-    content: `<div id="admin-forms-page">${loadingState('Loading resources…')}</div>`
+    content: `<div id="admin-forms-page">${loadingState('Loading resources...')}</div>`
   });
 }
 

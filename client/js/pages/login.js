@@ -1,5 +1,5 @@
 import api from '../core/api.js';
-import { icon, field, toast, modal } from '../core/ui.js';
+import { icon, field, toast, modal, bindPasswordToggles } from '../core/ui.js';
 import { login, homePathFor } from '../core/session.js';
 import { navigate } from '../core/router.js';
 import { GSUITE_DOMAIN, APP_NAME } from '../core/constants.js';
@@ -32,10 +32,10 @@ export function render() {
               <input type="email" id="email" name="email" placeholder="student${GSUITE_DOMAIN}" autocomplete="username" required />
             </div>`)}
           ${field('Password', `
-            <div class="input-with-icon">
+            <div class="input-with-icon input-with-icon--password">
               ${icon('lock', 17)}
               <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
-              <button class="input-with-icon__action" type="button" id="toggle-password" aria-label="Show password">${icon('eye', 17)}</button>
+              <button class="input-with-icon__action password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">${icon('eye', 17)}</button>
             </div>`)}
           <div class="form-row form-row--split">
             <label class="checkbox"><input type="checkbox" id="rememberMe" name="rememberMe" /> <span>Remember me</span></label>
@@ -75,18 +75,11 @@ export function render() {
 
 export function mount() {
   const form = document.getElementById('login-form');
-  const password = document.getElementById('password');
-  const toggle = document.getElementById('toggle-password');
   const errorBox = document.getElementById('form-error');
   const submit = document.getElementById('submit-btn');
   const forgot = document.getElementById('forgot-btn');
 
-  toggle.addEventListener('click', () => {
-    const show = password.type === 'password';
-    password.type = show ? 'text' : 'password';
-    toggle.innerHTML = icon(show ? 'eyeOff' : 'eye', 17);
-    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  });
+  bindPasswordToggles(document);
 
   document.querySelectorAll('.demo-account').forEach((button) => {
     button.addEventListener('click', () => {

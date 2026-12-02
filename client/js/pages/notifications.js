@@ -10,7 +10,7 @@ export function render() {
         <div><h2>Notifications</h2><p>Stay updated on application and document activity.</p></div>
         <button class="btn btn--ghost btn--sm" id="mark-all" type="button">${icon('check', 16)} Mark all as read</button>
       </div>
-      <div id="notification-list">${loadingState('Loading notifications…')}</div>
+      <div id="notification-list">${loadingState('Loading notifications...')}</div>
     </div>`;
 
   if (isAdmin) {

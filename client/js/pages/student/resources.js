@@ -9,7 +9,7 @@ export function render() {
       <a class="btn btn--ghost btn--sm" href="/student" data-link>${icon('chevronLeft', 16)} Back to dashboard</a>
       <h1 id="resource-title">Resources</h1>
     </div>
-    <div id="resource-panel">${loadingState('Loading resources…')}</div>
+    <div id="resource-panel">${loadingState('Loading resources...')}</div>
   </div>`;
 }
 

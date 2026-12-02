@@ -13,7 +13,7 @@ export function render({ params = {} } = {}) {
     active: '/admin/documents',
     unreadCount: me ? me.unreadCount || 0 : 0,
     user: me ? me.user : null,
-    content: `<div id="document-viewer">${loadingState('Loading document…')}</div>`
+    content: `<div id="document-viewer">${loadingState('Loading document...')}</div>`
   });
 }
 

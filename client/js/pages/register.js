@@ -1,4 +1,4 @@
-import { icon, field, toast } from '../core/ui.js';
+import { icon, field, toast, bindPasswordToggles } from '../core/ui.js';
 import { register, homePathFor } from '../core/session.js';
 import { navigate } from '../core/router.js';
 import { loadCulturalGroups, getCulturalGroups } from '../core/store.js';
@@ -49,14 +49,14 @@ export function render() {
           </div>
 
           <div class="form-grid">
-            ${field('Password *', `<div class="input-with-icon">${icon('lock', 17)}<input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required /></div>`, 'Uppercase, lowercase, number, and special character required.')}
-            ${field('Confirm Password *', `<div class="input-with-icon">${icon('lock', 17)}<input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required /></div>`)}
+            ${field('Password *', `<div class="input-with-icon input-with-icon--password">${icon('lock', 17)}<input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required /><button class="input-with-icon__action password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">${icon('eye', 17)}</button></div>`, 'Uppercase, lowercase, number, and special character required.')}
+            ${field('Confirm Password *', `<div class="input-with-icon input-with-icon--password">${icon('lock', 17)}<input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required /><button class="input-with-icon__action password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show password" aria-pressed="false">${icon('eye', 17)}</button></div>`)}
           </div>
 
           <label class="checkbox checkbox--terms"><input type="checkbox" id="agree" required /> <span>I certify that the information I provided is true and correct.</span></label>
 
           <div class="form-error" id="form-error" hidden></div>
-          <button class="btn btn--primary btn--block" type="submit" id="submit-btn">${icon('plus', 17)} Create student account</button>
+          <button class="btn btn--primary btn--block" type="submit" id="submit-btn">${icon('userAdd', 17)} Create Student Account</button>
         </form>
 
         <p class="auth-card__footer">Already registered? <a href="/login" data-link>Sign in here</a></p>
@@ -74,10 +74,11 @@ function escape(value) {
 }
 
 export async function mount() {
+  bindPasswordToggles(document);
   await loadCulturalGroups();
   const select = document.getElementById('culturalGroupId');
   if (select) {
-    const groups = getCulturalGroups();
+    const groups = [...getCulturalGroups()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     const current = select.value;
     select.innerHTML = `<option value="">Select your cultural group</option>${groups.map((group) => `<option value="${group.id}">${escape(group.name)}</option>`).join('')}`;
     if (current) select.value = current;
@@ -119,7 +120,7 @@ export async function mount() {
     }
 
     submit.disabled = true;
-    submit.textContent = 'Creating account…';
+    submit.innerHTML = `${icon('clock', 17)} Creating account...`;
 
     try {
       const me = await register(payload);
@@ -128,7 +129,7 @@ export async function mount() {
     } catch (error) {
       showError(error.message);
       submit.disabled = false;
-      submit.innerHTML = `${icon('plus', 17)} Create student account`;
+      submit.innerHTML = `${icon('userAdd', 17)} Create Student Account`;
     }
   });
 

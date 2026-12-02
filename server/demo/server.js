@@ -106,13 +106,13 @@ function clearSessionCookie(res) {
  * ------------------------------------------------------------------ */
 
 const culturalGroups = [
-  { id: 'g1', name: 'BatStateU Ad Libitum Chorus', description: 'University chorale group.', isActive: true },
-  { id: 'g2', name: 'BatStateU-TNEU Indak Yaman Dance Varsity', description: 'University dance varsity team.', isActive: true },
-  { id: 'g3', name: 'BatStateU-TNEU Dulaang Batangan', description: 'University theater and performing arts group.', isActive: true },
-  { id: 'g4', name: 'BatStateU-TNEU Band', description: 'University marching and concert band.', isActive: true },
-  { id: 'g5', name: 'Diwayanis Dance Theater', description: 'Cultural dance theater group.', isActive: true },
-  { id: 'g6', name: 'Sikha BatStateU-TNEU', description: 'Student cultural and arts organization.', isActive: true },
-  { id: 'g7', name: 'BatStateU Rondalla', description: 'Traditional Filipino instrumental ensemble.', isActive: true }
+  { id: 'g1', name: 'BatStateU Ad Libitum Chorus', description: 'The resident choir of Batangas State University, The National Engineering University, Pablo Borbon and Alangilan Campus.', slogan: 'Voices United in Freedom, Resonate in Harmony', logoUrl: '/assets/images/ad-libitum.png', isActive: true },
+  { id: 'g2', name: 'BatStateU Dulaang Batangan', description: 'An organization that works to develop and enhance performing artists that uphold culture and arts.', slogan: 'Long Live Dulaang Batangan', logoUrl: '/assets/images/dulaang-batangan.png', isActive: true },
+  { id: 'g3', name: 'BatStateU-TNEU Band', description: 'The university band of BatStateU TNEU.', slogan: 'Bringing music to Pablo Borbon & Alangilan Campus!', logoUrl: '/assets/images/band.png', isActive: true },
+  { id: 'g4', name: 'BatStateU-TNEU Indak Yaman Dance Varsity', description: 'The official dance varsity of Batangas State University - The National Engineering University, Alangilan Campus.', slogan: 'GROOVE OF THE BODY, LEAVING A LEGACY', logoUrl: '/assets/images/indak-yaman.png', isActive: true },
+  { id: 'g5', name: 'BatStateU-TNEU Rondalla', description: 'The resident rondalla of Batangas State University - The National Engineering University.', slogan: 'Strings of Unity', logoUrl: '/assets/images/rondalla.png', isActive: true },
+  { id: 'g6', name: 'Diwayanis Dance Theater', description: 'Resident Folkdance Group of Batangas State University-The NEU. Established 2010.', slogan: 'Be a Diwata, Be a Bayani', logoUrl: '/assets/images/diwayanis.png', isActive: true },
+  { id: 'g7', name: 'Sikha BatStateU-TNEU', description: 'Visual Arts Group under the Office of Culture and Arts (OCA) - Alangilan of Batangas State University, The National Engineering University - Alangilan Campus.', slogan: 'Kanlungan ng Sining, Pandayan ng Kultura', logoUrl: '/assets/images/sikha.png', isActive: true }
 ];
 
 const requirements = [

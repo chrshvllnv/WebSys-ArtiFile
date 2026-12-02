@@ -1,5 +1,5 @@
 import api from '../core/api.js';
-import { icon, uicon, logoMark, escapeHtml } from '../core/ui.js';
+import { icon, logoMark, escapeHtml } from '../core/ui.js';
 import { CONTACT, APP_NAME, CULTURAL_GROUPS } from '../core/constants.js';
 
 function scrollToHash(hash, smooth = true) {
@@ -70,7 +70,7 @@ export async function render() {
       </a>
       <nav class="public-nav" aria-label="Landing navigation">
         <a href="/#features" data-link data-nav-section="features">Features</a>
-        <a href="/#cultural-groups" data-link data-nav-section="cultural-groups">Cultural Groups</a>
+        <a href="/#cultural-groups" data-link data-nav-section="cultural-groups">RPAG</a>
         <a href="/#workflow" data-link data-nav-section="workflow">Workflow</a>
         <a href="/login" data-link>Sign in</a>
         <a class="btn btn--primary btn--sm public-nav__register" href="/register" data-link>Register</a>
@@ -87,10 +87,10 @@ export async function render() {
           </h1>
           <p class="hero__lead">ArtiFile is a centralized digital filing and records management system designed for the Office of Culture and Arts. It streamlines student applications, performer requirements, document submissions, reviews, and records management through a secure and organized platform.</p>
           <div class="hero__actions">
-            <a class="btn btn--primary" href="/register" data-link>Get Started ${uicon('fi-rr-arrow-right', 16)}</a>
+            <a class="btn btn--primary" href="/register" data-link>Get Started ${icon('chevronRight', 16)}</a>
             <a class="btn btn--ghost" href="/login" data-link>Sign In</a>
           </div>
-          <div class="hero__note">${uicon('fi-rr-shield-check', 16)} <span>Sign in uses your BSU Google Workspace (GSuite) account.</span></div>
+          <div class="hero__note">${icon('shield', 16)} <span>Sign in uses your BSU Google Workspace (GSuite) account.</span></div>
         </div>
       </section>
 
@@ -102,22 +102,22 @@ export async function render() {
         </div>
         <div class="feature-grid">
           <article class="feature-card">
-            <span class="feature-card__icon">${uicon('fi-rr-document-signed', 26)}</span>
+            <span class="feature-card__icon">${icon('file', 26)}</span>
             <h3>Document Requirements</h3>
             <p>Organize pre-audition and post-audition requirements in one secure system, with clear submission stages for applicants.</p>
           </article>
           <article class="feature-card">
-            <span class="feature-card__icon">${uicon('fi-rr-shield-check', 26)}</span>
+            <span class="feature-card__icon">${icon('shield', 26)}</span>
             <h3>Role-Based Access</h3>
             <p>Students access their own records, while authorized OCA personnel manage reviews, approvals, and administrative records.</p>
           </article>
           <article class="feature-card">
-            <span class="feature-card__icon">${uicon('fi-rr-chart-histogram', 26)}</span>
+            <span class="feature-card__icon">${icon('chart', 26)}</span>
             <h3>Records and Reports</h3>
             <p>Dashboard statistics, charts, and reports are generated from stored records to support monitoring and decision-making.</p>
           </article>
           <article class="feature-card">
-            <span class="feature-card__icon">${uicon('fi-rr-bell', 26)}</span>
+            <span class="feature-card__icon">${icon('bell', 26)}</span>
             <h3>Notifications</h3>
             <p>Students receive updates on document reviews and application progress, while administrators track important activities.</p>
           </article>
@@ -128,7 +128,7 @@ export async function render() {
         <div class="section-heading">
           <span class="section-kicker">Office of Culture and Arts</span>
           <h2>RESIDENT PERFORMING ARTS GROUP</h2>
-          <p>Meet the seven resident performing arts groups under the Office of Culture and Arts of Batangas State University – The National Engineering University.</p>
+          <p>Meet the seven resident performing arts groups under the Office of Culture and Arts of Batangas State University – The National Engineering University, Alangilan Campus.</p>
         </div>
         <div class="cultural-group-layout">
           <div class="cultural-group-row cultural-group-row--two">${row1}</div>
@@ -145,44 +145,44 @@ export async function render() {
         </div>
         <div class="workflow-grid">
           <article class="workflow-step">
-            <div class="workflow-step__head"><span class="workflow-step__num">1</span><span class="workflow-step__icon">${uicon('fi-rr-user-add', 22)}</span></div>
+            <div class="workflow-step__head"><span class="workflow-step__num">1</span><span class="workflow-step__icon">${icon('userAdd', 22)}</span></div>
             <h3>Student Registration and Account Access</h3>
             <p>Students register for an ArtiFile account using the required registration information. After signing in, they can access their personal dashboard to manage applications and submitted requirements. Access is intended for authorized university users.</p>
-            <span class="workflow-step__tag">${uicon('fi-rr-user', 14)} Student</span>
+            <span class="workflow-step__tag">${icon('user', 14)} Student</span>
           </article>
           <article class="workflow-step">
-            <div class="workflow-step__head"><span class="workflow-step__num">2</span><span class="workflow-step__icon">${uicon('fi-rr-file-upload', 22)}</span></div>
+            <div class="workflow-step__head"><span class="workflow-step__num">2</span><span class="workflow-step__icon">${icon('upload', 22)}</span></div>
             <h3>Application and Pre-Audition Requirements</h3>
             <p>Students complete their application and submit the required pre-audition documents. The system organizes these requirements and makes them accessible to authorized OCA administrators for review. Pre-audition requirements are available to applicants.</p>
-            <span class="workflow-step__tag">${uicon('fi-rr-user', 14)} Student</span>
+            <span class="workflow-step__tag">${icon('user', 14)} Student</span>
           </article>
           <article class="workflow-step">
-            <div class="workflow-step__head"><span class="workflow-step__num">3</span><span class="workflow-step__icon">${uicon('fi-rr-file-check', 22)}</span></div>
+            <div class="workflow-step__head"><span class="workflow-step__num">3</span><span class="workflow-step__icon">${icon('checkCircle', 22)}</span></div>
             <h3>Document Review and Evaluation</h3>
             <p>The Administrative Aide VI reviews submitted applications and documents through the administrative dashboard. Administrators can examine submissions, monitor their status, and approve or manage applications according to the established process.</p>
-            <span class="workflow-step__tag">${uicon('fi-rr-shield-check', 14)} Administrator</span>
+            <span class="workflow-step__tag">${icon('shield', 14)} Administrator</span>
           </article>
           <article class="workflow-step">
-            <div class="workflow-step__head"><span class="workflow-step__num">4</span><span class="workflow-step__icon">${uicon('fi-rr-check-circle', 22)}</span></div>
+            <div class="workflow-step__head"><span class="workflow-step__num">4</span><span class="workflow-step__icon">${icon('checkCircle', 22)}</span></div>
             <h3>Application Approval and Post-Audition Requirements</h3>
             <p>Once an application is accepted, the student gains access to the post-audition document submission stage. The system follows a two-stage requirement process: <strong>Pre-audition</strong> requirements are available to all applicants, while <strong>Post-audition</strong> requirements are accessible only after application acceptance.</p>
             <div class="workflow-stage">
               <span class="workflow-stage__item"><em>Pre-audition:</em> Available to all applicants</span>
               <span class="workflow-stage__item"><em>Post-audition:</em> Accessible only after acceptance</span>
             </div>
-            <span class="workflow-step__tag">${uicon('fi-rr-exchange', 14)} Student &amp; Administrator</span>
+            <span class="workflow-step__tag">${icon('workflow', 14)} Student &amp; Administrator</span>
           </article>
           <article class="workflow-step">
-            <div class="workflow-step__head"><span class="workflow-step__num">5</span><span class="workflow-step__icon">${uicon('fi-rr-bell-ring', 22)}</span></div>
+            <div class="workflow-step__head"><span class="workflow-step__num">5</span><span class="workflow-step__icon">${icon('bell', 22)}</span></div>
             <h3>Notifications and Application Monitoring</h3>
             <p>Students can monitor their application and document review status. Notifications inform students about relevant updates and document reviews. Administrators can also monitor submissions and important application activities.</p>
-            <span class="workflow-step__tag">${uicon('fi-rr-exchange', 14)} Student &amp; Administrator</span>
+            <span class="workflow-step__tag">${icon('workflow', 14)} Student &amp; Administrator</span>
           </article>
           <article class="workflow-step">
-            <div class="workflow-step__head"><span class="workflow-step__num">6</span><span class="workflow-step__icon">${uicon('fi-rr-folder-open', 22)}</span></div>
+            <div class="workflow-step__head"><span class="workflow-step__num">6</span><span class="workflow-step__icon">${icon('folder', 22)}</span></div>
             <h3>Centralized Records Management and Reporting</h3>
             <p>All application documents and performer records are organized within the system. Authorized administrators can access and manage records, while the dashboard provides statistics, charts, and reports based on stored database information. The system also maintains an audit trail of important activities for accountability and monitoring.</p>
-            <span class="workflow-step__tag">${uicon('fi-rr-shield-check', 14)} Administrator</span>
+            <span class="workflow-step__tag">${icon('shield', 14)} Administrator</span>
           </article>
         </div>
       </section>
@@ -200,9 +200,9 @@ export async function render() {
     <footer class="public-footer">
       <div><strong>${APP_NAME}</strong><p>${CONTACT.office}</p></div>
       <div>
-        <p>${uicon('fi-rr-envelope', 14)} <a href="mailto:${CONTACT.email}">${CONTACT.email}</a></p>
-        <p>${uicon('fi-rr-phone-call', 14)} ${CONTACT.telephone}</p>
-        <p>${uicon('fi-rr-globe', 14)} <a href="${CONTACT.facebook}" target="_blank" rel="noopener">Facebook page</a></p>
+        <p>${icon('mail', 14)} <a href="mailto:${CONTACT.email}">${CONTACT.email}</a></p>
+        <p>${icon('phone', 14)} ${CONTACT.telephone}</p>
+        <p>${icon('external', 14)} <a href="${CONTACT.facebook}" target="_blank" rel="noopener">Facebook page</a></p>
       </div>
     </footer>
   </div>`;
