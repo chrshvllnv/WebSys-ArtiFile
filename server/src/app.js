@@ -58,6 +58,7 @@ app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/student', require('./routes/student.routes'));
 app.use('/api/documents', require('./routes/document.routes'));
 app.use('/api/admin', require('./routes/admin.routes'));
+app.use('/api/borrowing', require('./routes/borrowing.routes'));
 app.use('/api/notifications', require('./routes/notification.routes'));
 app.use('/api/resources', require('./routes/resource.routes'));
 

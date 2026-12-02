@@ -134,3 +134,7 @@
     padding-bottom: 9px;
   }
 }
+
+.bar-row__fill--danger { background: linear-gradient(180deg, #c06b75, #9a2735); }
+.borrowing-target--ok { color: var(--maroon-700); font-weight: 700; }
+.borrowing-target--late { color: var(--danger); font-weight: 700; }

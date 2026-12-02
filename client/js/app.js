@@ -18,6 +18,7 @@ import * as adminDocumentViewer from './pages/admin/document-viewer.js';
 import * as adminActivity from './pages/admin/activity-logs.js';
 import * as adminReports from './pages/admin/reports.js';
 import * as adminEvents from './pages/admin/events.js';
+import * as adminBorrowing from './pages/admin/borrowing.js';
 
 await loadMe();
 
@@ -77,6 +78,7 @@ route('/admin/documents', { render: adminActivity.renderDocuments, mount: adminA
 route('/admin/documents/:id', adminDocumentViewer);
 route('/admin/activity-logs', adminActivity);
 route('/admin/reports', adminReports);
+route('/admin/borrowing', adminBorrowing);
 route('/admin/events', { render: adminEvents.renderCalendar, mount: adminEvents.mountCalendar });
 route('/admin/forms', { render: adminEvents.renderForms, mount: adminEvents.mountForms });
 route('/admin/account-management', adminEvents.renderAccounts);

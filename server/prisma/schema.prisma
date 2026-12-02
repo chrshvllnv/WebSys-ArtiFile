@@ -54,6 +54,21 @@ enum NotificationType {
   SYSTEM
 }
 
+enum BorrowingStatus {
+  RECORDED
+  RELEASED
+  RETURNED
+  OVERDUE
+}
+
+enum BorrowingCondition {
+  EXCELLENT
+  GOOD
+  FAIR
+  POOR
+  DAMAGED
+}
+
 model User {
   id                  String    @id @default(uuid())
   email               String    @unique
@@ -72,6 +87,9 @@ model User {
   decidedApplications Application[] @relation("ApplicationDecider")
   performerProfile    PerformerProfile?
   generatedCertificate GeneratedCertificate?
+  borrowingTransactionsRecorded EquipmentBorrowingTransaction[] @relation("BorrowingRecorder")
+  borrowingReturnsConfirmed     EquipmentBorrowingTransaction[] @relation("BorrowingReturnConfirmer")
+  borrowingAuditLogs            EquipmentBorrowingAuditLog[]     @relation("BorrowingAuditActor")
 
   @@index([role])
   @@index([isActive])
@@ -308,4 +326,65 @@ model GeneratedCertificate {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([issuedAt])
+}
+
+// Digital recording of OCA equipment borrowing transactions.
+model EquipmentBorrowingTransaction {
+  id                        String             @id @default(uuid())
+  transactionCode           String             @unique
+  borrowerName              String
+  borrowerIdNumber          String
+  departmentOrganization    String
+  contactInformation        String
+  equipmentName             String
+  equipmentAssetNumber      String
+  equipmentCategory         String
+  quantityBorrowed          Int
+  conditionBeforeRelease    BorrowingCondition
+  approvalAt                DateTime
+  releasedAt                DateTime
+  expectedReturnAt          DateTime
+  purposeOfBorrowing        String
+  additionalRemarks         String?
+  status                    BorrowingStatus    @default(RECORDED)
+  recordedAt                DateTime           @default(now())
+  recordingDurationSeconds  Int
+  targetAchieved            Boolean
+  recordedById              String
+  actualReturnAt            DateTime?
+  conditionUponReturn       BorrowingCondition?
+  returnRemarks             String?
+  returnConfirmedById       String?
+  createdAt                 DateTime           @default(now())
+  updatedAt                 DateTime           @updatedAt
+
+  recordedBy        User                         @relation("BorrowingRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  returnConfirmedBy User?                        @relation("BorrowingReturnConfirmer", fields: [returnConfirmedById], references: [id], onDelete: SetNull)
+  auditLogs         EquipmentBorrowingAuditLog[]
+
+  @@index([status])
+  @@index([recordedAt])
+  @@index([approvalAt])
+  @@index([expectedReturnAt])
+  @@index([borrowerName])
+  @@index([equipmentName])
+  @@index([recordedById])
+}
+
+model EquipmentBorrowingAuditLog {
+  id             String   @id @default(uuid())
+  transactionId  String
+  actorId        String
+  action         String
+  details        String?
+  previousValues Json?
+  updatedValues  Json?
+  createdAt      DateTime @default(now())
+
+  transaction EquipmentBorrowingTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  actor       User                          @relation("BorrowingAuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([transactionId, createdAt])
+  @@index([actorId])
+  @@index([action])
 }

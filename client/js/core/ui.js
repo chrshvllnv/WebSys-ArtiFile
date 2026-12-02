@@ -92,7 +92,11 @@ const UICON_MAP = {
   layer: 'fi-rr-layers',
   logo: 'fi-rr-masks-theater',
   theater: 'fi-rr-masks-theater',
-  workflow: 'fi-rr-workflow-alt'
+  workflow: 'fi-rr-workflow-alt',
+  box: 'fi-rr-box-open',
+  handHolding: 'fi-rr-hand-holding-box',
+  return: 'fi-rr-undo',
+  overdue: 'fi-rr-time-fast'
 };
 
 const ICON_PATHS = {
@@ -233,6 +237,7 @@ const ADMIN_NAV = [
       { path: '/admin', label: 'Dashboard', icon: 'home' },
       { path: '/admin/applicants', label: 'Applicants & RPAG', icon: 'users' },
       { path: '/admin/documents', label: 'All Documents', icon: 'files' },
+      { path: '/admin/borrowing', label: 'Equipment Borrowing Transactions', icon: 'box' },
       { path: '/admin/reports', label: 'Reports', icon: 'chart' },
       { path: '/admin/activity-logs', label: 'Activity Logs', icon: 'clock' }
     ]
@@ -258,6 +263,7 @@ export function adminShell({ title, subtitle = '', active = '', content = '', ac
       const isActive = active === item.path
         || (item.path === '/admin/applicants' && active.startsWith('/admin/applicants'))
         || (item.path === '/admin/documents' && active.startsWith('/admin/documents'))
+        || (item.path === '/admin/borrowing' && active.startsWith('/admin/borrowing'))
         || (item.path === '/admin/events' && active.startsWith('/admin/events'))
         || (item.path === '/admin/forms' && active.startsWith('/admin/forms'));
       return `<a class="admin-nav__item ${isActive ? 'is-active' : ''}" href="${item.path}" ${isActive ? 'aria-current="page"' : ''} data-link>${icon(item.icon, 18)}<span>${escapeHtml(item.label)}</span></a>`;
