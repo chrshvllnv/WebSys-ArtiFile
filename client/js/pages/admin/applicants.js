@@ -1,7 +1,7 @@
 import api from '../../core/api.js';
 import { icon, escapeHtml, statusBadge, formatDate, adminShell, loadingState, emptyState, toast } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
-import { YEAR_LEVELS, APPLICATION_STATUSES } from '../../core/constants.js';
+import { YEAR_LEVELS, APPLICATION_STATUSES, getCulturalGroupName, sortCulturalGroups } from '../../core/constants.js';
 
 let filters = { search: '', status: '', yearLevel: '', culturalGroupId: '', sortBy: 'createdAt', sortDir: 'desc', page: 1, limit: 10 };
 let searchDraft = '';
@@ -43,10 +43,11 @@ export async function mount() {
 }
 
 function filterHtml() {
-  const sortedGroups = [...groups].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-  const groupOptions = sortedGroups.map((group) => `<option value="${group.id}" ${filters.culturalGroupId === group.id ? 'selected' : ''}>${escapeHtml(group.name)}</option>`).join('');
+  const groupOptions = sortCulturalGroups(groups)
+    .map((group) => `<option value="${group.id}" ${filters.culturalGroupId === group.id ? 'selected' : ''}>${escapeHtml(group.name)}</option>`)
+    .join('');
   return `
-  <div class="filter-bar">
+  <div class="filter-bar filter-bar--applicants">
     <div class="search-box">${icon('search', 17)}<input type="search" id="f-search" placeholder="Search name, email, or SR-CODE" value="${escapeHtml(searchDraft)}" /></div>
     <button class="btn btn--primary btn--sm" id="f-search-btn" type="button">${icon('search', 15)} Search</button>
     <select id="f-status"><option value="">All statuses</option>${APPLICATION_STATUSES.map((status) => `<option value="${status}" ${filters.status === status ? 'selected' : ''}>${escapeHtml(status.replace('_', ' '))}</option>`).join('')}</select>
@@ -90,7 +91,7 @@ async function loadApplicants() {
                     <td>${escapeHtml(item.phone)}</td>
                     <td>${escapeHtml(item.program)}</td>
                     <td>${escapeHtml(item.yearLevel)}</td>
-                    <td>${escapeHtml(item.culturalGroup)}</td>
+                    <td>${escapeHtml(getCulturalGroupName(item.culturalGroup))}</td>
                     <td>${formatDate(item.registrationDate)}</td>
                     <td>${statusBadge(item.applicationStatus)}</td>
                     <td>

@@ -1,6 +1,7 @@
 import api from '../../core/api.js';
 import { icon, escapeHtml, adminShell, loadingState, emptyState, toast } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
+import { getCulturalGroupName } from '../../core/constants.js';
 
 export function render() {
   const me = getMe();
@@ -78,7 +79,7 @@ export async function mount() {
                 : groups.map((group) => {
                     const total = groups.reduce((sum, item) => sum + Number(item.count || 0), 0) || 1;
                     const share = Math.round((Number(group.count || 0) / total) * 100);
-                    return `<tr><td>${escapeHtml(group.name)}</td><td>${group.count}</td>
+                    return `<tr><td>${escapeHtml(getCulturalGroupName(group.name))}</td><td>${group.count}</td>
                       <td><div class="bar-row__track" style="max-width:220px"><div class="bar-row__fill" style="width:${share}%"></div></div></td></tr>`;
                   }).join('')}
             </tbody>
@@ -115,7 +116,7 @@ function exportCsv(data) {
   const lines = ['Section,Label,Count'];
   data.applications.forEach((item) => lines.push(`Application Status,${item.status},${item.count}`));
   data.documents.forEach((item) => lines.push(`Document Status,${item.status},${item.count}`));
-  data.groups.forEach((item) => lines.push(`RPAG,${item.name},${item.count}`));
+  data.groups.forEach((item) => lines.push(`RPAG,${getCulturalGroupName(item.name)},${item.count}`));
   data.monthly.forEach((item) => lines.push(`Monthly Submissions,${item.month},${item.count}`));
 
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });

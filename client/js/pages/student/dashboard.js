@@ -3,7 +3,7 @@ import {
   icon, escapeHtml, statusBadge, initials, formatDate, toast, loadingState, emptyState, adminShell, logoMark
 } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
-import { STUDENT_TABS, CONTACT } from '../../core/constants.js';
+import { STUDENT_TABS, CONTACT, getCulturalGroupName } from '../../core/constants.js';
 import { renderPanel as renderRequirements } from './requirements.js';
 import { renderPanel as renderResources } from './resources.js';
 
@@ -105,7 +105,7 @@ function renderProfile(data) {
     <div class="profile-card__identity">
       <h1>${escapeHtml(name)}</h1>
       <p>${escapeHtml(profile.yearLevel || '—')} · ${escapeHtml(profile.program || '—')}</p>
-      <p>${escapeHtml(profile.culturalGroup || '—')}</p>
+      <p>${escapeHtml(getCulturalGroupName(profile.culturalGroup) || '—')}</p>
     </div>
     <div class="profile-card__contact">
       ${detail('mail', 'Email Address', data.user.email)}
@@ -165,7 +165,7 @@ function renderProfileInfo(content) {
     ['book', 'Course / Program', profile.program],
     ['layer', 'Year Level', profile.yearLevel],
     ['calendar', 'Academic Year', profile.academicYear],
-    ['users', 'Cultural Group', profile.culturalGroup],
+    ['users', 'Cultural Group', getCulturalGroupName(profile.culturalGroup)],
     ['clock', 'Application Date', formatDate(application.appliedAt)]
   ];
 

@@ -2,6 +2,7 @@ import api from '../../core/api.js';
 import {
   icon, escapeHtml, statusBadge, formatDate, formatBytes, toast, loadingState, emptyState, confirmModal
 } from '../../core/ui.js';
+import { getCulturalGroupName } from '../../core/constants.js';
 
 export function render() {
   return `
@@ -177,7 +178,7 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
   const needsRevision = doc.status === 'REVISION_REQUIRED' || doc.status === 'REJECTED';
   const source = profileData && typeof profileData === 'object' ? profileData : {};
   const groupName = displayValue(
-    (studentProfile.culturalGroup && studentProfile.culturalGroup.name) || source.culturalGroup
+    getCulturalGroupName((studentProfile.culturalGroup && studentProfile.culturalGroup.name) || source.culturalGroup)
   );
   const fullName = displayValue(source.name || studentProfile.fullName);
 

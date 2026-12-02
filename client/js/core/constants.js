@@ -80,6 +80,40 @@ export const CULTURAL_GROUPS = [
   }
 ];
 
+const normalizeCulturalGroupName = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const CULTURAL_GROUP_NAMES_BY_KEY = new Map(
+  CULTURAL_GROUPS.map(({ name }) => [normalizeCulturalGroupName(name), name])
+);
+
+[
+  ['Indak Yaman Dance Varsity', 'BatStateU-TNEU Indak Yaman Dance Varsity'],
+  ['BatStateU-TNEU Dulaang Batangan', 'BatStateU Dulaang Batangan'],
+  ['BatStateU Rondalla', 'BatStateU-TNEU Rondalla'],
+  ['BATSTATEU RONDALLA', 'BatStateU-TNEU Rondalla']
+].forEach(([alias, name]) => {
+  CULTURAL_GROUP_NAMES_BY_KEY.set(normalizeCulturalGroupName(alias), name);
+});
+
+export function getCulturalGroupName(name) {
+  return CULTURAL_GROUP_NAMES_BY_KEY.get(normalizeCulturalGroupName(name)) || String(name || '');
+}
+
+export function sortCulturalGroups(groups) {
+  const groupsByName = new Map();
+  (Array.isArray(groups) ? groups : []).forEach((group) => {
+    const name = getCulturalGroupName(group && group.name);
+    if (name && !groupsByName.has(name)) groupsByName.set(name, { ...group, name });
+  });
+
+  const officialNames = new Set(CULTURAL_GROUPS.map(({ name }) => name));
+  return [
+    ...CULTURAL_GROUPS.map(({ name }) => groupsByName.get(name)).filter(Boolean),
+    ...Array.from(groupsByName.values())
+      .filter((group) => !officialNames.has(group.name))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+  ];
+}
+
 export const REQUIREMENT_TITLES = {
   waiver: "Waiver / Parent's Consent Form",
   parent_id: "Photocopy of Parent's ID with Three Specimen Signatures",

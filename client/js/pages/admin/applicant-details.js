@@ -4,7 +4,7 @@ import {
   emptyState, toast, modal, confirmModal, initials
 } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
-import { APPLICATION_STATUSES } from '../../core/constants.js';
+import { APPLICATION_STATUSES, getCulturalGroupName } from '../../core/constants.js';
 
 let applicant = null;
 
@@ -83,7 +83,7 @@ function renderApplicant(container, data) {
     <section class="card detail-hero">
       <div class="detail-hero__top">
         <span class="avatar avatar--lg">${escapeHtml(initialsValue(data.fullName))}</span>
-        <div><h2>${escapeHtml(data.fullName)}</h2><p>${escapeHtml(data.culturalGroup || "—")} · ${escapeHtml(data.yearLevel || "—")} · ${escapeHtml(data.program || "—")}</p></div>
+        <div><h2>${escapeHtml(data.fullName)}</h2><p>${escapeHtml(getCulturalGroupName(data.culturalGroup) || "—")} · ${escapeHtml(data.yearLevel || "—")} · ${escapeHtml(data.program || "—")}</p></div>
         <div class="detail-hero__status">${statusBadge(application.status || 'PENDING')}</div>
       </div>
       ${application.feedback ? `<div class="feedback feedback--danger"><strong>${icon('alert', 15)} Admin feedback</strong><p>${escapeHtml(application.feedback)}</p></div>` : ''}

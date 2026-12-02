@@ -1,6 +1,7 @@
 import api from '../../core/api.js';
 import { icon, escapeHtml, adminShell, loadingState, toast } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
+import { getCulturalGroupName } from '../../core/constants.js';
 
 export function render() {
   const me = getMe();
@@ -57,7 +58,7 @@ export async function mount() {
                   ? '<tr><td colspan="9" class="table__empty">No RPAG groups configured.</td></tr>'
                   : groups.map((group) => `
                     <tr>
-                      <td><a href="/admin/applicants?culturalGroupId=${group.id}" data-link><strong>${escapeHtml(group.name)}</strong></a></td>
+                      <td><a href="/admin/applicants?culturalGroupId=${group.id}" data-link><strong>${escapeHtml(getCulturalGroupName(group.name))}</strong></a></td>
                       <td>${group.total}</td><td>${group.pending}</td><td>${group.accepted}</td><td>${group.rejected}</td>
                       <td>${group.submittedDocuments}</td><td>${group.documentsUnderReview}</td>
                       <td>${group.documentsRequiringRevision}</td><td>${group.incompleteRequirements}</td>

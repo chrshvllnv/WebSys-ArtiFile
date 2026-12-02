@@ -178,3 +178,53 @@
     min-height: 480px;
   }
 }
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .filter-bar--applicants .search-box {
+    width: 100%;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .filter-bar--applicants > select {
+    width: auto;
+    flex: 1 1 155px;
+  }
+
+  .filter-bar--applicants #f-group {
+    flex: 2 1 250px;
+    max-width: none;
+  }
+
+  .filter-bar--applicants > .btn {
+    width: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .filter-bar--applicants {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .filter-bar--applicants > :not(.search-box),
+  .filter-bar--applicants .search-box {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .filter-bar--applicants #f-status,
+  .filter-bar--applicants #f-year,
+  .filter-bar--applicants #f-group,
+  .filter-bar--applicants #f-sort,
+  .filter-bar--applicants #f-dir,
+  .filter-bar--applicants #f-search-btn,
+  .filter-bar--applicants #f-reset {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+}

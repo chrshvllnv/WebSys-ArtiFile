@@ -624,6 +624,51 @@ textarea {
   background: var(--white);
 }
 
+.filter-bar--applicants {
+  align-items: center;
+  gap: 9px;
+}
+
+.filter-bar--applicants > select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  flex: 0 1 auto;
+  padding: 0 32px 0 12px;
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+
+.filter-bar--applicants .search-box {
+  min-width: 220px;
+  flex: 1 1 250px;
+}
+
+.filter-bar--applicants .search-box input,
+.filter-bar--applicants > .btn {
+  height: 40px;
+  min-height: 40px;
+}
+
+.filter-bar--applicants .search-box input {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.filter-bar--applicants > .btn {
+  flex: 0 0 auto;
+  padding-top: 0;
+  padding-bottom: 0;
+  white-space: nowrap;
+}
+
+.filter-bar--applicants #f-status { flex-basis: 145px; }
+.filter-bar--applicants #f-year { flex-basis: 132px; }
+.filter-bar--applicants #f-group { flex: 1 1 350px; min-width: 300px; max-width: 380px; }
+.filter-bar--applicants #f-sort { flex-basis: 180px; }
+.filter-bar--applicants #f-dir { flex-basis: 132px; }
+
 .search-box .icon {
   color: var(--maroon-700);
 }

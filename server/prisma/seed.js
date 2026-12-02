@@ -21,16 +21,16 @@ const CULTURAL_GROUPS = [
     logoUrl: '/assets/images/ad-libitum.png'
   },
   {
-    name: 'Indak Yaman Dance Varsity',
+    name: 'BatStateU-TNEU Indak Yaman Dance Varsity',
     description: 'The university dance varsity representing BatStateU TNEU.',
     logoUrl: '/assets/images/indak-yaman.png',
-    aliases: ['BatStateU-TNEU Indak Yaman Dance Varsity']
+    aliases: ['Indak Yaman Dance Varsity']
   },
   {
-    name: 'BatState-U Dulaang Batangan',
+    name: 'BatStateU Dulaang Batangan',
     description: 'The student theater group of the Office of Culture and Arts.',
     logoUrl: '/assets/images/dulaang-batangan.png',
-    aliases: ['BatStateU-TNEU Dulaang Batangan']
+    aliases: ['BatState-U Dulaang Batangan', 'BatStateU-TNEU Dulaang Batangan']
   },
   {
     name: 'BatStateU-TNEU Band',
@@ -38,21 +38,21 @@ const CULTURAL_GROUPS = [
     logoUrl: '/assets/images/band.png'
   },
   {
-    name: 'DIWAYANIS DANCE THEATER',
+    name: 'Diwayanis Dance Theater',
     description: 'A dance theater group under the Office of Culture and Arts.',
     logoUrl: '/assets/images/diwayanis.png',
-    aliases: ['Diwayanis Dance Theater']
+    aliases: ['DIWAYANIS DANCE THEATER']
+  },
+  {
+    name: 'BatStateU-TNEU Rondalla',
+    description: 'The university rondalla group of BatStateU TNEU.',
+    logoUrl: '/assets/images/rondalla.png',
+    aliases: ['BATSTATEU RONDALLA', 'BatStateU Rondalla']
   },
   {
     name: 'Sikha BatStateU-TNEU',
     description: 'A cultural group of BatStateU TNEU.',
     logoUrl: '/assets/images/sikha.png'
-  },
-  {
-    name: 'BATSTATEU RONDALLA',
-    description: 'The university rondalla group of BatStateU TNEU.',
-    logoUrl: '/assets/images/rondalla.png',
-    aliases: ['BatStateU Rondalla']
   }
 ];
 
@@ -152,18 +152,32 @@ async function main() {
   }
 
   for (const group of CULTURAL_GROUPS) {
-    // Rename legacy group names in place so logos do not create duplicates.
     let existing = await prisma.culturalGroup.findUnique({ where: { name: group.name } });
+    const aliases = group.aliases || [];
+    let legacyGroups = aliases.length
+      ? await prisma.culturalGroup.findMany({ where: { name: { in: aliases } } })
+      : [];
+    legacyGroups.sort((a, b) => aliases.indexOf(a.name) - aliases.indexOf(b.name));
+
     if (!existing) {
-      for (const alias of group.aliases || []) {
-        const legacy = await prisma.culturalGroup.findUnique({ where: { name: alias } });
-        if (legacy) {
-          existing = await prisma.culturalGroup.update({
-            where: { id: legacy.id },
-            data: { name: group.name }
-          });
-          break;
-        }
+      const legacy = legacyGroups.shift();
+      if (legacy) {
+        existing = await prisma.culturalGroup.update({
+          where: { id: legacy.id },
+          data: { name: group.name }
+        });
+      }
+    }
+
+    if (existing) {
+      for (const duplicate of legacyGroups) {
+        await prisma.$transaction([
+          prisma.studentProfile.updateMany({
+            where: { culturalGroupId: duplicate.id },
+            data: { culturalGroupId: existing.id }
+          }),
+          prisma.culturalGroup.delete({ where: { id: duplicate.id } })
+        ]);
       }
     }
 

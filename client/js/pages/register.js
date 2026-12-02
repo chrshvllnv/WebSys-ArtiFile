@@ -2,12 +2,13 @@ import { icon, field, toast, bindPasswordToggles } from '../core/ui.js';
 import { register, homePathFor } from '../core/session.js';
 import { navigate } from '../core/router.js';
 import { loadCulturalGroups, getCulturalGroups } from '../core/store.js';
-import { GSUITE_DOMAIN, YEAR_LEVELS, APP_NAME } from '../core/constants.js';
+import { GSUITE_DOMAIN, YEAR_LEVELS, APP_NAME, sortCulturalGroups } from '../core/constants.js';
 
 export function render() {
   const groups = getCulturalGroups();
-  const groupOptions = groups.length
-    ? groups.map((group) => `<option value="${group.id}">${escape(group.name)}</option>`).join('')
+  const sortedGroups = sortCulturalGroups(groups);
+  const groupOptions = sortedGroups.length
+    ? sortedGroups.map((group) => `<option value="${group.id}">${escape(group.name)}</option>`).join('')
     : '<option value="">Loading cultural groups…</option>';
 
   const yearOptions = YEAR_LEVELS.map((level) => `<option value="${level}">${level}</option>`).join('');
@@ -78,7 +79,7 @@ export async function mount() {
   await loadCulturalGroups();
   const select = document.getElementById('culturalGroupId');
   if (select) {
-    const groups = [...getCulturalGroups()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    const groups = sortCulturalGroups(getCulturalGroups());
     const current = select.value;
     select.innerHTML = `<option value="">Select your cultural group</option>${groups.map((group) => `<option value="${group.id}">${escape(group.name)}</option>`).join('')}`;
     if (current) select.value = current;

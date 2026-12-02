@@ -1,6 +1,6 @@
 import api from '../core/api.js';
 import { icon, logoMark, escapeHtml } from '../core/ui.js';
-import { CONTACT, APP_NAME, CULTURAL_GROUPS } from '../core/constants.js';
+import { CONTACT, APP_NAME, CULTURAL_GROUPS, getCulturalGroupName } from '../core/constants.js';
 
 function scrollToHash(hash, smooth = true) {
   if (!hash) return;
@@ -32,12 +32,13 @@ export async function render() {
   try {
     const response = await api.get('/resources/cultural-groups');
     if (Array.isArray(response.data) && response.data.length > 0) {
-      const byName = new Map(CULTURAL_GROUPS.map((g) => [g.name.toLowerCase(), g]));
+      const byName = new Map(CULTURAL_GROUPS.map((group) => [group.name, group]));
       groups = response.data
         .map((group) => {
-          const fallback = byName.get(String(group.name || '').toLowerCase()) || {};
+          const name = getCulturalGroupName(group.name);
+          const fallback = byName.get(name) || {};
           return {
-            name: group.name || fallback.name,
+            name: fallback.name || name,
             description: group.description || fallback.description || 'A cultural group of the Office of Culture and Arts.',
             slogan: group.slogan || fallback.slogan || '',
             logoUrl: group.logoUrl || fallback.logoUrl || ''
@@ -47,7 +48,7 @@ export async function render() {
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       // Ensure exact 7 known groups appear if API returns incomplete names; merge with defaults.
       const merged = buildGroups().map((def) => {
-        const found = groups.find((g) => g.name.toLowerCase() === def.name.toLowerCase());
+        const found = groups.find((group) => getCulturalGroupName(group.name) === def.name);
         return found ? { ...def, ...found, logoUrl: found.logoUrl || def.logoUrl, slogan: found.slogan || def.slogan, description: found.description || def.description } : def;
       });
       groups = merged.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));

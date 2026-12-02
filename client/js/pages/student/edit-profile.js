@@ -2,7 +2,7 @@ import api from '../../core/api.js';
 import { icon, field, toast } from '../../core/ui.js';
 import { getMe, loadCulturalGroups, getCulturalGroups, loadMe } from '../../core/store.js';
 import { navigate } from '../../core/router.js';
-import { YEAR_LEVELS } from '../../core/constants.js';
+import { YEAR_LEVELS, sortCulturalGroups } from '../../core/constants.js';
 
 export function render() {
   const me = getMe();
@@ -61,7 +61,7 @@ export async function mount() {
   const profile = (me && me.profile) || {};
   const select = document.getElementById('culturalGroupId');
   if (select) {
-    select.innerHTML = `<option value="">Select group</option>${getCulturalGroups().map((group) => `<option value="${group.id}" ${group.id === profile.culturalGroupId ? 'selected' : ''}>${escape(group.name)}</option>`).join('')}`;
+    select.innerHTML = `<option value="">Select group</option>${sortCulturalGroups(getCulturalGroups()).map((group) => `<option value="${group.id}" ${group.id === profile.culturalGroupId ? 'selected' : ''}>${escape(group.name)}</option>`).join('')}`;
   }
 
   const form = document.getElementById('edit-profile-form');
