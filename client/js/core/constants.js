@@ -40,43 +40,50 @@ export const CULTURAL_GROUPS = [
     name: 'BatStateU Ad Libitum Chorus',
     description: 'The resident choir of Batangas State University, The National Engineering University, Pablo Borbon and Alangilan Campus.',
     slogan: 'Voices United in Freedom, Resonate in Harmony',
-    logoUrl: '/assets/images/ad-libitum.png'
+    logoUrl: '/assets/images/ad-libitum.png',
+    facebook: 'https://www.facebook.com/BSUAdlibitumChorus'
   },
   {
     name: 'BatStateU Dulaang Batangan',
     description: 'An organization that works to develop and enhance performing artists that uphold culture and arts.',
     slogan: 'Long Live Dulaang Batangan',
-    logoUrl: '/assets/images/dulaang-batangan.png'
+    logoUrl: '/assets/images/dulaang-batangan.png',
+    facebook: 'https://www.facebook.com/DulaangBatangan'
   },
   {
     name: 'BatStateU-TNEU Band',
     description: 'The university band of BatStateU TNEU.',
     slogan: 'Bringing music to Pablo Borbon & Alangilan Campus!',
-    logoUrl: '/assets/images/band.png'
+    logoUrl: '/assets/images/band.png',
+    facebook: 'https://www.facebook.com/BatStateUBand'
   },
   {
     name: 'BatStateU-TNEU Indak Yaman Dance Varsity',
     description: 'The official dance varsity of Batangas State University - The National Engineering University, Alangilan Campus.',
     slogan: 'GROOVE OF THE BODY, LEAVING A LEGACY',
-    logoUrl: '/assets/images/indak-yaman.png'
+    logoUrl: '/assets/images/indak-yaman.png',
+    facebook: 'https://www.facebook.com/profile.php?id=100084949457623'
   },
   {
     name: 'BatStateU-TNEU Rondalla',
     description: 'The resident rondalla of Batangas State University - The National Engineering University.',
     slogan: 'Strings of Unity',
-    logoUrl: '/assets/images/rondalla.png'
+    logoUrl: '/assets/images/rondalla.png',
+    facebook: 'https://www.facebook.com/batstateu.tneurondalla'
   },
   {
     name: 'Diwayanis Dance Theater',
     description: 'Resident Folkdance Group of Batangas State University-The NEU. Established 2010.',
     slogan: 'Be a Diwata, Be a Bayani',
-    logoUrl: '/assets/images/diwayanis.png'
+    logoUrl: '/assets/images/diwayanis.png',
+    facebook: 'https://www.facebook.com/BatStateUDIWAYANIS'
   },
   {
     name: 'Sikha BatStateU-TNEU',
     description: 'Visual Arts Group under the Office of Culture and Arts (OCA) - Alangilan of Batangas State University, The National Engineering University - Alangilan Campus.',
     slogan: 'Kanlungan ng Sining, Pandayan ng Kultura',
-    logoUrl: '/assets/images/sikha.png'
+    logoUrl: '/assets/images/sikha.png',
+    facebook: 'https://www.facebook.com/sikha.batstateu'
   }
 ];
 

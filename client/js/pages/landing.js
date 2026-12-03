@@ -18,13 +18,17 @@ function buildGroups() {
 }
 
 function groupCard(group) {
-  return `
-    <article class="cultural-group-card">
+  const content = `
       ${group.logoUrl ? `<img src="${escapeHtml(group.logoUrl)}" alt="${escapeHtml(group.name)} logo" loading="lazy" />` : `<span class="resource-card__icon">${icon('logo', 26)}</span>`}
       <h3>${escapeHtml(group.name)}</h3>
       <p class="cultural-group-card__desc">${escapeHtml(group.description || 'A cultural group of the Office of Culture and Arts.')}</p>
       ${group.slogan ? `<p class="cultural-group-card__slogan">"${escapeHtml(group.slogan)}"</p>` : ''}
-    </article>`;
+      ${group.facebook ? `<span class="cultural-group-card__link">${icon('external', 14)} Facebook Page</span>` : ''}`;
+
+  if (!group.facebook) return `<article class="cultural-group-card">${content}</article>`;
+
+  return `
+    <a class="cultural-group-card cultural-group-card--link" href="${escapeHtml(group.facebook)}" target="_blank" rel="noopener noreferrer" aria-label="Visit the official Facebook page of ${escapeHtml(group.name)} (opens in a new tab)" title="Open the official Facebook page of ${escapeHtml(group.name)}">${content}</a>`;
 }
 
 export async function render() {
@@ -41,7 +45,8 @@ export async function render() {
             name: fallback.name || name,
             description: group.description || fallback.description || 'A cultural group of the Office of Culture and Arts.',
             slogan: group.slogan || fallback.slogan || '',
-            logoUrl: group.logoUrl || fallback.logoUrl || ''
+            logoUrl: group.logoUrl || fallback.logoUrl || '',
+            facebook: fallback.facebook || group.facebook || ''
           };
         })
         .filter((g) => g.name)
@@ -49,7 +54,7 @@ export async function render() {
       // Ensure exact 7 known groups appear if API returns incomplete names; merge with defaults.
       const merged = buildGroups().map((def) => {
         const found = groups.find((group) => getCulturalGroupName(group.name) === def.name);
-        return found ? { ...def, ...found, logoUrl: found.logoUrl || def.logoUrl, slogan: found.slogan || def.slogan, description: found.description || def.description } : def;
+        return found ? { ...def, ...found, logoUrl: found.logoUrl || def.logoUrl, slogan: found.slogan || def.slogan, description: found.description || def.description, facebook: found.facebook || def.facebook } : def;
       });
       groups = merged.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     }
