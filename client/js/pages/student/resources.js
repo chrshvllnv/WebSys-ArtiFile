@@ -106,8 +106,9 @@ function certificateHtml(items, generated) {
       <h3>Your Certificate of Membership</h3>
       <p>Automatically issued after the audition and admin approval on ${formatDate(generated.issuedAt)}. Active member from ${formatDate(generated.memberFrom)} to Present.</p>
       <div class="resource-card__actions">
-        <a class="btn btn--primary btn--sm" href="/api/student/certificate/file" target="_blank" rel="noopener">${icon('eye', 15)} View certificate</a>
-        <a class="btn btn--ghost btn--sm" href="/api/student/certificate/file?download=1" download>${icon('download', 15)} Download</a>
+        <a class="btn btn--primary btn--sm" href="/api/student/certificate/file?format=pdf" target="_blank" rel="noopener">${icon('eye', 15)} View certificate</a>
+        <a class="btn btn--ghost btn--sm" href="/api/student/certificate/file?format=pdf&download=1" download>${icon('download', 15)} Download PDF</a>
+        <a class="btn btn--ghost btn--sm" href="/api/student/certificate/file?format=docx&download=1" download>${icon('download', 15)} Download DOCX</a>
       </div>
     </article>` : `
     <div class="alert alert--info">${icon('info', 17)} <span>Your Certificate of Membership is issued automatically once your audition is approved by the Administrative Aide VI.</span></div>`;

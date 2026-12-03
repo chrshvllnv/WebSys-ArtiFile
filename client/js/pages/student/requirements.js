@@ -205,7 +205,11 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
       <div class="feedback feedback--success">
         <strong>${icon('checkCircle', 15)} Generated profile submitted</strong>
         <p>${escapeHtml(doc.fileName)} · Uploaded ${formatDate(doc.submittedAt)}</p>
-        <button class="btn btn--ghost btn--xs" data-download="${doc.id}" type="button">${icon('download', 14)} Download</button>
+        <div class="table-actions" style="margin-top:8px">
+          <a class="btn btn--ghost btn--xs" href="/api/documents/profile/file?format=pdf" target="_blank" rel="noopener">${icon('eye', 14)} Preview PDF</a>
+          <a class="btn btn--ghost btn--xs" href="/api/documents/profile/file?format=pdf&download=1" download>${icon('download', 14)} Download PDF</a>
+          <a class="btn btn--ghost btn--xs" href="/api/documents/profile/file?format=docx&download=1" download>${icon('download', 14)} Download DOCX</a>
+        </div>
       </div>` : ''}
 
     <form class="post-audition-form" id="performer-profile-form" data-profile-form>
@@ -249,7 +253,7 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
         <h4>Participation in the Field of Interest / Achievements</h4>
         <table class="profile-input-table">
           <thead><tr>${participationColumns.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
-          <tbody>${Array.from({ length: 4 }, (_, index) => detailRow('participation', index, participationColumns, participation[index] || {})).join('')}</tbody>
+          <tbody>${Array.from({ length: 8 }, (_, index) => detailRow('participation', index, participationColumns, participation[index] || {})).join('')}</tbody>
         </table>
       </div>
 
@@ -257,19 +261,19 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
         <h4>Affiliation to Organizations</h4>
         <table class="profile-input-table">
           <thead><tr>${affiliationColumns.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
-          <tbody>${Array.from({ length: 4 }, (_, index) => detailRow('affiliations', index, affiliationColumns, affiliations[index] || {})).join('')}</tbody>
+          <tbody>${Array.from({ length: 5 }, (_, index) => detailRow('affiliations', index, affiliationColumns, affiliations[index] || {})).join('')}</tbody>
         </table>
       </div>
 
       <div style="padding:16px 20px 0">
         ${checkField('certified', 'I certify that the information provided is true and correct.', Boolean(source.certified))}
-        ${inputField('Signature over Printed Name of Performer/Member', 'signature', text('signature', fullName))}
+        ${inputField('Signature over Printed Name of Performer/Member', 'signature', text('signature'))}
         ${inputField('Date Signed', 'dateSigned', text('dateSigned'))}
       </div>
 
       <div class="form-actions" style="padding:16px 20px 20px">
         <button class="btn btn--primary btn--sm" data-profile-done type="submit">${icon('check', 16)} Done</button>
-        <span class="muted">Blank fields are saved as N/A. Clicking Done generates the one-page PDF.</span>
+        <span class="muted">Blank fields are saved as N/A. Clicking Done generates the official two-page Performer’s Profile.</span>
       </div>
     </form>
     <div class="req-card__status" id="status-${item.key}"></div>

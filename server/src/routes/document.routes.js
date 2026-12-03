@@ -13,6 +13,7 @@ router.get('/', requireAdmin, asyncHandler(documents.adminListDocuments));
 router.get('/my-documents', requireStudent, asyncHandler(documents.myDocuments));
 router.post('/profile/generate', requireStudent, asyncHandler(documents.generateProfile));
 router.get('/profile/data', requireStudent, asyncHandler(documents.getProfileData));
+router.get('/profile/file', requireStudent, asyncHandler(documents.downloadMyProfile));
 
 router.post(
   '/upload',

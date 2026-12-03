@@ -39,6 +39,14 @@ function renderApplicant(container, data) {
   const application = data.application || {};
   const groups = data.requirementsByCategory || { PRE_AUDITION: [], POST_AUDITION: [] };
   const groupName = getCulturalGroupName(data.culturalGroup);
+  const certificate = data.certificate || null;
+  const performerProfile = data.performerProfile || null;
+  const accepted = application.status === 'ACCEPTED';
+  const certificateReady = accepted && Boolean(application.decidedAt);
+  const certificateFile = (format, download) =>
+    `/api/admin/applicants/${encodeURIComponent(data.id)}/certificate/file?format=${format}${download ? '&download=1' : ''}`;
+  const profileFile = (format, download) =>
+    `/api/admin/applicants/${encodeURIComponent(data.id)}/profile/file?format=${format}${download ? '&download=1' : ''}`;
 
   const detail = (iconName, label, value) => `
     <article class="detail-card"><span>${icon(iconName, 18)}</span><div><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || '—')}</strong></div></article>`;
@@ -102,6 +110,55 @@ function renderApplicant(container, data) {
 
     ${requirementTable(groups.PRE_AUDITION || [], 'Pre-Audition Requirements')}
     ${requirementTable(groups.POST_AUDITION || [], 'Post-Audition Requirements')}
+
+    <section class="card" id="generated-documents">
+      <div class="card__header"><div><h2>Certificates &amp; Generated Documents</h2><p>Official-template previews and downloads for this applicant</p></div></div>
+      <div class="generated-docs">
+        <article class="generated-doc">
+          <div class="generated-doc__body">
+            <h3>${icon('certificate', 18)} Certificate of Membership</h3>
+            ${certificate
+              ? `<p>Issued ${formatDateTime(certificate.issuedAt)} · Active member from ${formatDate(certificate.memberFrom)} to Present.</p><small>${escapeHtml(certificate.fileName)}</small>`
+              : '<p>No Certificate of Membership has been generated yet.</p>'}
+            ${!accepted
+              ? `<div class="alert alert--info">${icon('info', 16)} <span>The certificate can only be generated after the application is ACCEPTED.</span></div>`
+              : !application.decidedAt
+                ? `<div class="alert alert--warning">${icon('alert', 16)} <span>This application is ACCEPTED but has no recorded approval date. Set the status to ACCEPTED again so the official approval date is recorded.</span></div>`
+                : `<div class="alert alert--info">${icon('info', 16)} <span>Membership starts on the recorded approval date: ${formatDateTime(application.decidedAt)}.</span></div>`}
+          </div>
+          <div class="generated-doc__actions">
+            <button class="btn btn--primary btn--sm" id="generate-certificate-btn" type="button" ${certificateReady ? '' : 'disabled'}>
+              ${icon('refresh', 15)} ${certificate ? 'Regenerate certificate' : 'Generate certificate'}
+            </button>
+            ${certificate ? `
+              <a class="btn btn--ghost btn--sm" href="${certificateFile('pdf', false)}" target="_blank" rel="noopener">${icon('eye', 15)} Preview PDF</a>
+              <a class="btn btn--ghost btn--sm" href="${certificateFile('pdf', true)}" download>${icon('download', 15)} Download PDF</a>
+              <a class="btn btn--ghost btn--sm" href="${certificateFile('docx', true)}" download>${icon('download', 15)} Download DOCX</a>` : ''}
+          </div>
+        </article>
+
+        <article class="generated-doc">
+          <div class="generated-doc__body">
+            <h3>${icon('user', 18)} Performer’s Profile</h3>
+            ${performerProfile
+              ? `<p>Saved ${formatDateTime(performerProfile.generatedAt)} · Last updated ${formatDateTime(performerProfile.updatedAt)}.</p><small>${escapeHtml(performerProfile.fileName)}</small>`
+              : '<p>The student has not saved a Performer’s Profile yet.</p>'}
+            ${!performerProfile
+              ? `<div class="alert alert--info">${icon('info', 16)} <span>The student completes this form under Post-Audition Requirements after acceptance.</span></div>`
+              : `<div class="alert alert--info">${icon('info', 16)} <span>Regenerating rebuilds the official two-page PDF and DOCX from the student’s saved answers.</span></div>`}
+          </div>
+          <div class="generated-doc__actions">
+            <button class="btn btn--primary btn--sm" id="generate-profile-btn" type="button" ${performerProfile ? '' : 'disabled'}>
+              ${icon('refresh', 15)} Regenerate profile
+            </button>
+            ${performerProfile ? `
+              <a class="btn btn--ghost btn--sm" href="${profileFile('pdf', false)}" target="_blank" rel="noopener">${icon('eye', 15)} Preview PDF</a>
+              <a class="btn btn--ghost btn--sm" href="${profileFile('pdf', true)}" download>${icon('download', 15)} Download PDF</a>
+              <a class="btn btn--ghost btn--sm" href="${profileFile('docx', true)}" download>${icon('download', 15)} Download DOCX</a>` : ''}
+          </div>
+        </article>
+      </div>
+    </section>
 
     <section class="card">
       <div class="card__header"><div><h2>Recent Activity</h2><p>Latest logged actions for this applicant</p></div></div>
@@ -174,7 +231,41 @@ function bindActions(id) {
     });
   }
 
+  bindGeneratedDocumentActions(id);
+
   document.querySelectorAll('[data-download]').forEach((button) => {
     button.addEventListener('click', () => window.open(api.fileUrl(button.dataset.download, true), '_blank'));
   });
+}
+
+function bindGeneratedDocumentActions(id) {
+  const certificateButton = document.getElementById('generate-certificate-btn');
+  if (certificateButton) {
+    certificateButton.addEventListener('click', async () => {
+      certificateButton.disabled = true;
+      try {
+        await api.post(`/admin/applicants/${id}/certificate/generate`);
+        toast('Certificate of Membership generated.');
+        await mount({ params: { id } });
+      } catch (error) {
+        toast(error.message, 'error');
+        certificateButton.disabled = false;
+      }
+    });
+  }
+
+  const profileButton = document.getElementById('generate-profile-btn');
+  if (profileButton) {
+    profileButton.addEventListener('click', async () => {
+      profileButton.disabled = true;
+      try {
+        await api.post(`/admin/applicants/${id}/profile/generate`);
+        toast('Performer’s Profile regenerated.');
+        await mount({ params: { id } });
+      } catch (error) {
+        toast(error.message, 'error');
+        profileButton.disabled = false;
+      }
+    });
+  }
 }

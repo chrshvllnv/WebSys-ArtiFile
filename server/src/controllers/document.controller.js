@@ -1,9 +1,10 @@
 const prisma = require('../config/prisma');
-const { requirementKeySchema, documentIdSchema } = require('../validators/documents');
+const { requirementKeySchema, documentIdSchema, applicantIdSchema } = require('../validators/documents');
 const { notifyAllAdmins } = require('../utils/notifications');
 const { logActivity } = require('../utils/activity');
-const { readFile, readFileRecord } = require('../utils/file-store');
-const { saveGeneratedProfile, normalizeProfile } = require('../utils/performer-profiles');
+const { readFile } = require('../utils/file-store');
+const { saveGeneratedProfile, rebuildProfileFile, normalizeProfile, profileFile } = require('../utils/performer-profiles');
+const { certificateFile, issueCertificate } = require('../utils/certificates');
 const { AppError } = require('../middleware/error');
 
 async function rulesFromBody(req) {
@@ -385,36 +386,145 @@ async function getMyCertificate(req, res) {
   });
 }
 
+function requestedFormat(req) {
+  return String(req.query.format || '').toLowerCase() === 'docx' ? 'docx' : 'pdf';
+}
+
+function sendGeneratedFile(res, file, asAttachment) {
+  res.setHeader('Content-Type', file.mimeType);
+  res.setHeader(
+    'Content-Disposition',
+    `${asAttachment ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(file.fileName)}`
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, no-store');
+  return res.send(file.buffer);
+}
+
 async function downloadMyCertificate(req, res) {
   const record = await prisma.generatedCertificate.findUnique({ where: { userId: req.user.id } });
   if (!record) {
     throw new AppError('Your Certificate of Membership has not been issued yet.', 404);
   }
 
-  const file = await readFileRecord(record.fileKey);
-  if (!file) {
-    throw new AppError('The generated certificate is missing. Please contact the OCA office.', 404);
-  }
+  const format = requestedFormat(req);
+  const file = await certificateFile(req.user.id, format);
+  return sendGeneratedFile(res, file, String(req.query.download || '') === '1');
+}
 
-  const asAttachment = String(req.query.download || '') === '1';
-  const isDocx = String(record.fileName || '').toLowerCase().endsWith('.docx');
-  res.setHeader(
-    'Content-Type',
-    isDocx
-      ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      : 'application/pdf'
-  );
-  res.setHeader(
-    'Content-Disposition',
-    `${asAttachment ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(record.fileName)}`
-  );
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'private, no-store');
-  return res.send(file.data);
+async function downloadMyProfile(req, res) {
+  const format = requestedFormat(req);
+  const file = await profileFile(req.user.id, format);
+  return sendGeneratedFile(res, file, String(req.query.download || '') === '1');
+}
+
+async function findStudentByApplicantId(id) {
+  const student = await prisma.studentProfile.findUnique({
+    where: { id },
+    include: { user: { select: { id: true, email: true } } }
+  });
+  if (!student) {
+    throw new AppError('Applicant not found.', 404);
+  }
+  return student;
+}
+
+async function adminGenerateCertificate(req, res) {
+  const parsed = applicantIdSchema.parse(req.params);
+  const student = await findStudentByApplicantId(parsed.id);
+  const generated = await issueCertificate(student.userId);
+
+  await logActivity({
+    actorId: req.user.id,
+    action: 'GENERATE_CERTIFICATE',
+    entityType: 'GENERATED_CERTIFICATE',
+    entityId: generated.record.id,
+    applicantId: student.id,
+    details: `Generated ${generated.record.fileName} from the official template.`,
+    req
+  });
+
+  return res.status(201).json({
+    success: true,
+    message: 'Certificate of Membership generated from the official template.',
+    data: {
+      fileName: generated.record.fileName,
+      issuedAt: generated.record.issuedAt,
+      memberFrom: generated.record.memberFrom,
+      downloadUrl: `/api/admin/applicants/${student.id}/certificate/file`
+    }
+  });
+}
+
+async function adminDownloadCertificate(req, res) {
+  const parsed = applicantIdSchema.parse(req.params);
+  const student = await findStudentByApplicantId(parsed.id);
+  const format = requestedFormat(req);
+  const file = await certificateFile(student.userId, format);
+
+  await logActivity({
+    actorId: req.user.id,
+    action: 'DOWNLOAD_CERTIFICATE',
+    entityType: 'GENERATED_CERTIFICATE',
+    applicantId: student.id,
+    details: `${file.fileName} ${String(req.query.download || '') === '1' ? 'downloaded' : 'previewed'}.`,
+    req
+  });
+
+  return sendGeneratedFile(res, file, String(req.query.download || '') === '1');
+}
+
+async function adminGenerateProfile(req, res) {
+  const parsed = applicantIdSchema.parse(req.params);
+  const student = await findStudentByApplicantId(parsed.id);
+  const result = await rebuildProfileFile(student.userId, req.user.id);
+
+  await logActivity({
+    actorId: req.user.id,
+    action: 'GENERATE_PERFORMER_PROFILE',
+    entityType: 'PERFORMER_PROFILE',
+    entityId: result.record.id,
+    applicantId: student.id,
+    details: `Regenerated ${result.fileName} from the official template.`,
+    req
+  });
+
+  return res.status(201).json({
+    success: true,
+    message: "Performer's Profile regenerated from the official template.",
+    data: {
+      fileName: result.fileName,
+      generatedAt: result.record.generatedAt,
+      downloadUrl: `/api/admin/applicants/${student.id}/profile/file`
+    }
+  });
+}
+
+async function adminDownloadProfile(req, res) {
+  const parsed = applicantIdSchema.parse(req.params);
+  const student = await findStudentByApplicantId(parsed.id);
+  const format = requestedFormat(req);
+  const file = await profileFile(student.userId, format);
+
+  await logActivity({
+    actorId: req.user.id,
+    action: 'DOWNLOAD_PERFORMER_PROFILE',
+    entityType: 'PERFORMER_PROFILE',
+    applicantId: student.id,
+    details: `${file.fileName} ${String(req.query.download || '') === '1' ? 'downloaded' : 'previewed'}.`,
+    req
+  });
+
+  return sendGeneratedFile(res, file, String(req.query.download || '') === '1');
 }
 
 module.exports = {
   downloadMyCertificate,
+  downloadMyProfile,
+  adminGenerateCertificate,
+  adminDownloadCertificate,
+  adminGenerateProfile,
+  adminDownloadProfile,
   generateProfile,
   getProfileData,
   getMyCertificate,

@@ -18,6 +18,10 @@ router.get('/applicants', asyncHandler(admin.getApplicants));
 router.get('/applicants/:id', asyncHandler(admin.getApplicantById));
 router.put('/applicants/:id/status', asyncHandler(admin.updateApplicantStatus));
 router.post('/applicants/:id/archive', asyncHandler(admin.archiveApplicant));
+router.post('/applicants/:id/certificate/generate', asyncHandler(documents.adminGenerateCertificate));
+router.get('/applicants/:id/certificate/file', asyncHandler(documents.adminDownloadCertificate));
+router.post('/applicants/:id/profile/generate', asyncHandler(documents.adminGenerateProfile));
+router.get('/applicants/:id/profile/file', asyncHandler(documents.adminDownloadProfile));
 
 router.get('/documents', asyncHandler(documents.adminListDocuments));
 router.put('/documents/:id/review', asyncHandler(admin.reviewDocument));

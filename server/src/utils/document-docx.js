@@ -1,152 +1,108 @@
-const {
-  AlignmentType,
-  BorderStyle,
-  Document,
-  PageOrientation,
-  Packer,
-  Paragraph,
-  Table,
-  TableCell,
-  TableRow,
-  TextRun,
-  VerticalAlign,
-  WidthType
-} = require('docx');
-const { clean, titleCase, dateText } = require('./document-pdf');
+const { renderDocx } = require('./docx-template');
+const { dateText, normalizeProfile, NA } = require('./document-pdf');
 
-const FONT = 'Times New Roman';
-const MAROON = '5E1420';
-
-function paragraph(text, options = {}) {
-  return new Paragraph({
-    alignment: options.alignment || AlignmentType.CENTER,
-    spacing: { before: options.before || 0, after: options.after || 0 },
-    children: [
-      new TextRun({
-        text,
-        font: FONT,
-        size: options.size || 22,
-        bold: Boolean(options.bold),
-        italics: Boolean(options.italics),
-        color: options.color || '000000'
-      })
-    ]
-  });
+function text(value) {
+  if (value === undefined || value === null || value === NA) return '';
+  return String(value);
 }
 
-function signatureLine(label, name) {
-  return new TableCell({
-    width: { size: 50, type: WidthType.PERCENTAGE },
-    verticalAlign: VerticalAlign.BOTTOM,
-    children: [
-      paragraph(name || '________________________', {
-        size: 22,
-        after: 40
-      }),
-      paragraph(label, { size: 20 }),
-      paragraph('', { size: 20 })
-    ]
-  });
+function dateOrBlank(value) {
+  const formatted = dateText(value);
+  return formatted === NA ? '' : formatted;
 }
 
-// Generates a Word (.docx) certificate using the field order and wording of
-// the uploaded "Certificate of Membership.doc" template. Empty values become
-// N/A; the membership end date is always Present.
-async function generateCertificateDocx({
-  fullName,
-  yearLevel,
-  program,
-  culturalGroup,
-  memberFrom,
-  dateIssued,
+function generateCertificateDocx({
   campus,
   address,
   telephone,
-  email
+  email,
+  dateIssued,
+  studentName,
+  yearLevel,
+  program,
+  culturalGroup,
+  membershipStatement,
+  trainerName,
+  headName
 }) {
-  const headerParagraphs = [
-    paragraph('Republic of the Philippines', { size: 22, after: 60 }),
-    paragraph('BATANGAS STATE UNIVERSITY', { size: 32, bold: true, after: 80 }),
-    paragraph('The National Engineering University', { size: 22, after: 60 }),
-    paragraph(clean(campus), { size: 20, after: 40 }),
-    paragraph(clean(address), { size: 18, after: 40 }),
-    paragraph(clean(telephone), { size: 18, after: 40 }),
-    paragraph(clean(email), { size: 18, after: 140 }),
-    paragraph('Office of Culture and Arts', { size: 28, bold: true, color: MAROON, after: 120 }),
-    paragraph('CERTIFICATE OF MEMBERSHIP', { size: 36, bold: true, color: MAROON, after: 200 }),
-    paragraph(`Date: ${dateText(dateIssued || memberFrom)}`, { size: 20, after: 200 })
-  ];
+  const values = {
+    CAMPUS: text(campus),
+    ADDRESS: text(address),
+    TELEPHONE: text(telephone),
+    EMAIL: text(email),
+    DATE_ISSUED: text(dateIssued),
+    STUDENT_NAME: text(studentName),
+    YEAR_LEVEL: text(yearLevel),
+    PROGRAM: text(program),
+    CULTURAL_GROUP: text(culturalGroup),
+    MEMBERSHIP_STATEMENT: text(membershipStatement),
+    TRAINER_NAME: text(trainerName) || 'NAME',
+    HEAD_NAME: text(headName) || 'NAME'
+  };
 
-  const bodyParagraphs = [
-    paragraph('This is to certify that Mr./Ms.', { size: 24, after: 100 }),
-    paragraph(titleCase(fullName), { size: 30, bold: true, after: 100 }),
-    paragraph(`${clean(yearLevel)} — ${clean(program)}`, { size: 22, after: 80 }),
-    paragraph('passed the series of audition for', { size: 24, after: 100 }),
-    paragraph(titleCase(culturalGroup), { size: 28, bold: true, color: MAROON, after: 180 }),
-    paragraph(
-      `He/She has been an active member from ${dateText(memberFrom)} to Present.`,
-      { size: 24, after: 260 }
-    )
-  ];
-
-  const signatures = new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    borders: {
-      top: { style: BorderStyle.NONE },
-      bottom: { style: BorderStyle.NONE },
-      left: { style: BorderStyle.NONE },
-      right: { style: BorderStyle.NONE },
-      insideHorizontal: { style: BorderStyle.NONE },
-      insideVertical: { style: BorderStyle.NONE }
-    },
-    rows: [
-      new TableRow({
-        children: [
-          signatureLine('Trainer', ''),
-          signatureLine('Head, Culture and Arts', '')
-        ]
-      })
-    ]
-  });
-
-  const doc = new Document({
-    creator: 'Office of Culture and Arts',
-    title: 'Certificate of Membership',
-    sections: [
-      {
-        properties: {
-          page: {
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
-            size: { orientation: PageOrientation.LANDSCAPE }
-          }
-        },
-        children: [
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            borders: {
-              top: { style: BorderStyle.SINGLE, size: 12, color: MAROON },
-              bottom: { style: BorderStyle.SINGLE, size: 12, color: MAROON },
-              left: { style: BorderStyle.SINGLE, size: 12, color: MAROON },
-              right: { style: BorderStyle.SINGLE, size: 12, color: MAROON }
-            },
-            rows: [
-              new TableRow({
-                children: [
-                  new TableCell({
-                    verticalAlign: VerticalAlign.CENTER,
-                    margins: { top: 360, bottom: 360, left: 420, right: 420 },
-                    children: [...headerParagraphs, ...bodyParagraphs, signatures]
-                  })
-                ]
-              })
-            ]
-          })
-        ]
-      }
-    ]
-  });
-
-  return Packer.toBuffer(doc);
+  return renderDocx('certificate-of-membership.docx', values);
 }
 
-module.exports = { generateCertificateDocx };
+function generatePerformerProfileDocx(raw, student = {}) {
+  const data = raw && Array.isArray(raw.performanceTypes) ? raw : normalizeProfile(raw, student);
+  const selected = new Set(data.performanceTypes);
+  const group = data.culturalGroup === NA ? '' : data.culturalGroup;
+
+  const values = {
+    CHECK_MUSIC: selected.has('Music'),
+    CHECK_DANCE: selected.has('Dance'),
+    CHECK_THEATER: selected.has('Theater'),
+    CHECK_VISUAL_ARTS: selected.has('Visual Arts'),
+    CHECK_LITERARY_ARTS: selected.has('Literary Arts'),
+
+    TYPE_MUSIC_GROUP: selected.has('Music') ? group : '',
+    TYPE_DANCE_GROUP: selected.has('Dance') ? group : '',
+    TYPE_THEATER_GROUP: selected.has('Theater') ? group : '',
+    TYPE_VISUAL_ARTS_GROUP: selected.has('Visual Arts') ? group : '',
+    TYPE_LITERARY_ARTS_GROUP: selected.has('Literary Arts') ? group : '',
+
+    NAME: data.name,
+    ADDRESS: data.address,
+    PRESENT_ADDRESS: data.presentAddress,
+    DATE_OF_BIRTH: dateOrBlank(data.dateOfBirth),
+    AGE: data.age,
+    PLACE_OF_BIRTH: data.placeOfBirth,
+    EMAIL: data.emailAddress,
+    CONTACT_NUMBER: data.contactNumber,
+    FATHERS_NAME: data.fathersName,
+    MOTHERS_NAME: data.mothersName,
+    GUARDIAN: data.guardian,
+    GUARDIAN_CONTACT: data.guardianContactNumber,
+    CAMPUS: data.campus,
+    SR_CODE: data.srCode,
+    COLLEGE: data.college,
+    PROGRAM: data.program,
+    NUMBER_OF_UNITS: data.numberOfUnits,
+
+    CHECK_FIRST_SEM: data.firstSemester,
+    CHECK_SECOND_SEM: data.secondSemester,
+    CHECK_CERTIFIED: data.certified,
+
+    SIGNATURE: data.signature === NA ? '' : data.signature,
+    DATE_SIGNED: dateOrBlank(data.dateSigned)
+  };
+
+  data.participation.slice(0, 8).forEach((row, index) => {
+    const number = index + 1;
+    values[`PART_DATE_${number}`] = text(row.date);
+    values[`PART_EVENT_${number}`] = text(row.event);
+    values[`PART_LEVEL_${number}`] = text(row.level);
+    values[`PART_RANK_${number}`] = text(row.rank);
+  });
+
+  data.affiliations.slice(0, 5).forEach((row, index) => {
+    const number = index + 1;
+    values[`AFF_POSITION_${number}`] = text(row.position);
+    values[`AFF_ORGANIZATION_${number}`] = text(row.organization);
+    values[`AFF_YEARS_${number}`] = text(row.years);
+  });
+
+  return renderDocx('performers-profile.docx', values);
+}
+
+module.exports = { generateCertificateDocx, generatePerformerProfileDocx };

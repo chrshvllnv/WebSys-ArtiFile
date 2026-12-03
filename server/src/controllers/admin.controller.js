@@ -231,6 +231,17 @@ async function getApplicantById(req, res) {
 
   const application = student.user.application || null;
 
+  const [certificate, performerProfile] = await Promise.all([
+    prisma.generatedCertificate.findUnique({
+      where: { userId: student.userId },
+      select: { id: true, fileName: true, memberFrom: true, issuedAt: true }
+    }),
+    prisma.performerProfile.findUnique({
+      where: { userId: student.userId },
+      select: { id: true, fileName: true, generatedAt: true, updatedAt: true }
+    })
+  ]);
+
   const requirements = await prisma.requirement.findMany({
     where: { isActive: true },
     orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }]
@@ -288,6 +299,8 @@ async function getApplicantById(req, res) {
           }
         : null,
       requirementsByCategory: documentsByCategory,
+      certificate,
+      performerProfile,
       activityLogs: await prisma.activityLog.findMany({
         where: { applicantId: student.id },
         include: { actor: { select: { id: true, email: true } } },
@@ -321,13 +334,19 @@ async function updateApplicantStatus(req, res) {
 
   const previousStatus = application.status;
 
+  // The approval date is the date the application was first ACCEPTED. Saving
+  // the same ACCEPTED status again must not move the membership start date.
+  const decidedAt = data.status === 'ACCEPTED' && previousStatus === 'ACCEPTED' && application.decidedAt
+    ? application.decidedAt
+    : new Date();
+
   const updated = await prisma.application.update({
     where: { id: application.id },
     data: {
       status: data.status,
       feedback: data.status === 'REJECTED' ? data.feedback : (data.feedback || null),
       decidedById: req.user.id,
-      decidedAt: new Date()
+      decidedAt
     }
   });
 
@@ -337,7 +356,7 @@ async function updateApplicantStatus(req, res) {
     // start of membership.
     let certificateIssued = false;
     try {
-      await issueCertificate(student.userId, updated.decidedAt || new Date());
+      await issueCertificate(student.userId);
       certificateIssued = true;
     } catch (error) {
       console.error('Certificate generation failed:', error.message);
