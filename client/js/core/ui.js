@@ -1,4 +1,4 @@
-import { OCA_LOGO } from './constants.js';
+import { OCA_LOGO, getCulturalGroupName } from './constants.js';
 
 export function escapeHtml(value) {
   if (value === undefined || value === null) return '';
@@ -100,7 +100,17 @@ const UICON_MAP = {
 };
 
 const ICON_PATHS = {
-  logo: '<path d="M4 20 12 4l8 16"/><path d="M7.5 14h9"/>'
+  logo: '<path d="M4 20 12 4l8 16"/><path d="M7.5 14h9"/>',
+  // Administrative Aide: clipboard with checklist, matching the 24px stroke icon style.
+  clipboardList: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+  // Resident Performing Arts Group identities, drawn to the same stroke proportions.
+  rpagChorus: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  rpagTheater: '<path d="M4 4.5h7v6.6a3.5 3.5 0 0 1-7 0z"/><path d="M13 9.5h7v6.6a3.5 3.5 0 0 1-7 0z"/><path d="M6.5 7.4h.01M8.5 7.4h.01"/><path d="M6 9.9c1.4 1.1 3.2 1.1 4.6 0"/><path d="M15.5 12.4h.01M17.5 12.4h.01"/><path d="M15 17c1.4-1.1 3.2-1.1 4.6 0"/>',
+  rpagBand: '<path d="M3 10h11v4H3z"/><path d="M3 11H1.5v2H3"/><path d="M14 9.2h2.6c2.6 0 4.4 1.2 4.4 2.8s-1.8 2.8-4.4 2.8H14z"/><path d="M7.5 10V7.4M11 10V7.4"/>',
+  rpagDance: '<circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v6"/><path d="M12 8.5 7 6.5M12 8.5l5 3"/><path d="M12 12.5 8.5 20M12 12.5 17 18"/><path d="M3 19.5c1.8-2.8 2.4-5.3 2-8"/>',
+  rpagRondalla: '<ellipse cx="9" cy="15" rx="4.4" ry="5.4" transform="rotate(-45 9 15)"/><circle cx="10.2" cy="13.8" r="1.5"/><path d="M13.2 10.8 20.4 3.6"/><path d="M18.9 2.1l3 3"/><path d="M9.8 14.6 17 7.4"/>',
+  rpagFolk: '<path d="M2.5 18.5 21.5 9.5"/><path d="M2.5 9.5 21.5 18.5"/><path d="M12 10.5 15.5 14 12 17.5 8.5 14z"/><circle cx="12" cy="14" r="1"/>',
+  rpagVisualArts: '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.6H16c3.3 0 6-2.7 6-6 0-5-4.5-9-10-9z"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" stroke="none"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" stroke="none"/>'
 };
 
 export function logoMark(modifier = '') {
@@ -122,6 +132,30 @@ export function icon(name, size = 18, label = '') {
     ? ` role="img" aria-label="${escapeHtml(label)}"`
     : ' aria-hidden="true"';
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"${accessible}>${path}</svg>`;
+}
+
+// Centralized RPAG identity mapping so every screen uses the same icon per group.
+const RPAG_ICON_KEYS = new Map([
+  ['BatStateU Ad Libitum Chorus', 'rpagChorus'],
+  ['BatStateU Dulaang Batangan', 'rpagTheater'],
+  ['BatStateU-TNEU Band', 'rpagBand'],
+  ['BatStateU-TNEU Indak Yaman Dance Varsity', 'rpagDance'],
+  ['BatStateU-TNEU Rondalla', 'rpagRondalla'],
+  ['Diwayanis Dance Theater', 'rpagFolk'],
+  ['Sikha BatStateU-TNEU', 'rpagVisualArts']
+]);
+
+export function rpagIconKey(groupName) {
+  return RPAG_ICON_KEYS.get(getCulturalGroupName(groupName)) || 'users';
+}
+
+export function rpagIcon(groupName, size = 18, label = '') {
+  return icon(rpagIconKey(groupName), size, label);
+}
+
+export function rpagTag(groupName, size = 16) {
+  const name = getCulturalGroupName(groupName);
+  return `<span class="rpag-tag">${rpagIcon(name, size)}<span>${escapeHtml(name || '—')}</span></span>`;
 }
 
 export function toneForStatus(status) {
@@ -282,7 +316,7 @@ export function adminShell({ title, subtitle = '', active = '', content = '', ac
       </div>
       <nav class="admin-nav">${nav}</nav>
       <div class="admin-sidebar__footer">
-        <div class="admin-sidebar__role">${icon('shield', 16)} Administrative Aide VI</div>
+        <div class="admin-sidebar__role">${icon('clipboardList', 16)} Administrative Aide VI</div>
         <button class="admin-nav__item" data-logout type="button">${icon('logout', 18)}<span>Log out</span></button>
       </div>
     </aside>
@@ -299,7 +333,7 @@ export function adminShell({ title, subtitle = '', active = '', content = '', ac
             ${unreadCount > 0 ? `<span class="notification-pill__count">${unreadCount}</span>` : ''}
           </a>
           <div class="admin-user">
-            <span class="avatar avatar--sm">${escapeHtml(initials(displayName))}</span>
+            <span class="avatar avatar--sm avatar--role" title="Administrative Aide VI" role="img" aria-label="Administrative Aide VI">${icon('clipboardList', 18)}</span>
             <span class="admin-user__name">${escapeHtml(displayName)}</span>
           </div>
         </div>

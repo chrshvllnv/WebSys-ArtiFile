@@ -1,6 +1,6 @@
 import api from '../../core/api.js';
 import {
-  icon, escapeHtml, statusBadge, initials, formatDate, toast, loadingState, emptyState, adminShell, logoMark
+  icon, escapeHtml, statusBadge, formatDate, toast, loadingState, emptyState, adminShell, logoMark, rpagIcon
 } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
 import { STUDENT_TABS, CONTACT, getCulturalGroupName } from '../../core/constants.js';
@@ -97,15 +97,18 @@ function renderProfile(data) {
 
   const profile = data.profile || {};
   const name = profile.fullName || data.user.fullName;
+  const groupName = getCulturalGroupName(profile.culturalGroup);
   const detail = (iconName, label, value) => `
     <div class="profile-card__detail">${icon(iconName, 16)}<span><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || '—')}</strong></span></div>`;
 
   card.innerHTML = `
-    <div class="profile-card__avatar">${escapeHtml(initials(name))}</div>
+    <div class="profile-card__avatar profile-card__avatar--rpag" title="${escapeHtml(groupName || 'RPAG member')}">
+      ${rpagIcon(groupName, 34, groupName || 'Performing arts group')}
+    </div>
     <div class="profile-card__identity">
       <h1>${escapeHtml(name)}</h1>
       <p>${escapeHtml(profile.yearLevel || '—')} · ${escapeHtml(profile.program || '—')}</p>
-      <p>${escapeHtml(getCulturalGroupName(profile.culturalGroup) || '—')}</p>
+      <p>${escapeHtml(groupName || '—')}</p>
     </div>
     <div class="profile-card__contact">
       ${detail('mail', 'Email Address', data.user.email)}
@@ -165,7 +168,7 @@ function renderProfileInfo(content) {
     ['book', 'Course / Program', profile.program],
     ['layer', 'Year Level', profile.yearLevel],
     ['calendar', 'Academic Year', profile.academicYear],
-    ['users', 'Cultural Group', getCulturalGroupName(profile.culturalGroup)],
+    ['rpag', 'Cultural Group', getCulturalGroupName(profile.culturalGroup)],
     ['clock', 'Application Date', formatDate(application.appliedAt)]
   ];
 
@@ -178,7 +181,7 @@ function renderProfileInfo(content) {
       <div class="info-grid">
         ${cards.map(([iconName, label, value]) => `
           <article class="info-card">
-            <span class="info-card__icon">${icon(iconName, 19)}</span>
+            <span class="info-card__icon">${iconName === 'rpag' ? rpagIcon(value, 19) : icon(iconName, 19)}</span>
             <div><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || '—')}</strong></div>
           </article>`).join('')}
       </div>

@@ -1,7 +1,7 @@
 import api from '../../core/api.js';
-import { icon, escapeHtml, statusBadge, formatDate, adminShell, loadingState, emptyState, toast } from '../../core/ui.js';
+import { icon, escapeHtml, statusBadge, formatDate, adminShell, loadingState, emptyState, toast, rpagTag } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
-import { YEAR_LEVELS, APPLICATION_STATUSES, getCulturalGroupName, sortCulturalGroups } from '../../core/constants.js';
+import { YEAR_LEVELS, APPLICATION_STATUSES, sortCulturalGroups } from '../../core/constants.js';
 
 let filters = { search: '', status: '', yearLevel: '', culturalGroupId: '', sortBy: 'createdAt', sortDir: 'desc', page: 1, limit: 10 };
 let searchDraft = '';
@@ -91,7 +91,7 @@ async function loadApplicants() {
                     <td>${escapeHtml(item.phone)}</td>
                     <td>${escapeHtml(item.program)}</td>
                     <td>${escapeHtml(item.yearLevel)}</td>
-                    <td>${escapeHtml(getCulturalGroupName(item.culturalGroup))}</td>
+                    <td>${rpagTag(item.culturalGroup)}</td>
                     <td>${formatDate(item.registrationDate)}</td>
                     <td>${statusBadge(item.applicationStatus)}</td>
                     <td>

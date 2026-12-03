@@ -1,7 +1,7 @@
 import api from '../../core/api.js';
 import {
   icon, escapeHtml, statusBadge, formatDate, formatDateTime, adminShell, loadingState,
-  emptyState, toast, modal, confirmModal, initials
+  emptyState, toast, modal, confirmModal, rpagIcon
 } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
 import { APPLICATION_STATUSES, getCulturalGroupName } from '../../core/constants.js';
@@ -38,6 +38,7 @@ export async function mount({ params = {} } = {}) {
 function renderApplicant(container, data) {
   const application = data.application || {};
   const groups = data.requirementsByCategory || { PRE_AUDITION: [], POST_AUDITION: [] };
+  const groupName = getCulturalGroupName(data.culturalGroup);
 
   const detail = (iconName, label, value) => `
     <article class="detail-card"><span>${icon(iconName, 18)}</span><div><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || '—')}</strong></div></article>`;
@@ -82,8 +83,8 @@ function renderApplicant(container, data) {
 
     <section class="card detail-hero">
       <div class="detail-hero__top">
-        <span class="avatar avatar--lg">${escapeHtml(initialsValue(data.fullName))}</span>
-        <div><h2>${escapeHtml(data.fullName)}</h2><p>${escapeHtml(getCulturalGroupName(data.culturalGroup) || "—")} · ${escapeHtml(data.yearLevel || "—")} · ${escapeHtml(data.program || "—")}</p></div>
+        <span class="avatar avatar--lg avatar--rpag" title="${escapeHtml(groupName || 'RPAG member')}" role="img" aria-label="${escapeHtml(groupName || 'Performing arts group')}">${rpagIcon(groupName, 30, groupName || 'Performing arts group')}</span>
+        <div><h2>${escapeHtml(data.fullName)}</h2><p>${escapeHtml(groupName || "—")} · ${escapeHtml(data.yearLevel || "—")} · ${escapeHtml(data.program || "—")}</p></div>
         <div class="detail-hero__status">${statusBadge(application.status || 'PENDING')}</div>
       </div>
       ${application.feedback ? `<div class="feedback feedback--danger"><strong>${icon('alert', 15)} Admin feedback</strong><p>${escapeHtml(application.feedback)}</p></div>` : ''}
@@ -109,10 +110,6 @@ function renderApplicant(container, data) {
         : `<div class="timeline">${data.activityLogs.map((log) => `
             <div class="timeline__item"><span>${icon('clock', 14)}</span><div><strong>${escapeHtml(log.action.replace(/_/g, ' '))}</strong><p>${escapeHtml(log.details || '')}</p><small>${escapeHtml(log.actor ? log.actor.email : '')} · ${formatDateTime(log.createdAt)}</small></div></div>`).join('')}</div>`}
     </section>`;
-}
-
-function initialsValue(name) {
-  return String(name || '?').trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('');
 }
 
 function bindActions(id) {

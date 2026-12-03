@@ -1,5 +1,5 @@
 import api from '../../core/api.js';
-import { icon, escapeHtml, adminShell, loadingState, emptyState, toast } from '../../core/ui.js';
+import { icon, escapeHtml, adminShell, loadingState, emptyState, toast, rpagTag } from '../../core/ui.js';
 import { getMe } from '../../core/store.js';
 import { getCulturalGroupName } from '../../core/constants.js';
 
@@ -79,7 +79,7 @@ export async function mount() {
                 : groups.map((group) => {
                     const total = groups.reduce((sum, item) => sum + Number(item.count || 0), 0) || 1;
                     const share = Math.round((Number(group.count || 0) / total) * 100);
-                    return `<tr><td>${escapeHtml(getCulturalGroupName(group.name))}</td><td>${group.count}</td>
+                    return `<tr><td>${rpagTag(group.name)}</td><td>${group.count}</td>
                       <td><div class="bar-row__track" style="max-width:220px"><div class="bar-row__fill" style="width:${share}%"></div></div></td></tr>`;
                   }).join('')}
             </tbody>

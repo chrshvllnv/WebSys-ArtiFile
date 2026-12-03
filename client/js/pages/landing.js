@@ -1,5 +1,5 @@
 import api from '../core/api.js';
-import { icon, logoMark, escapeHtml } from '../core/ui.js';
+import { icon, logoMark, escapeHtml, rpagIcon } from '../core/ui.js';
 import { CONTACT, APP_NAME, CULTURAL_GROUPS, getCulturalGroupName } from '../core/constants.js';
 
 function scrollToHash(hash, smooth = true) {
@@ -19,7 +19,7 @@ function buildGroups() {
 
 function groupCard(group) {
   const content = `
-      ${group.logoUrl ? `<img src="${escapeHtml(group.logoUrl)}" alt="${escapeHtml(group.name)} logo" loading="lazy" />` : `<span class="resource-card__icon">${icon('logo', 26)}</span>`}
+      ${group.logoUrl ? `<img src="${escapeHtml(group.logoUrl)}" alt="${escapeHtml(group.name)} logo" loading="lazy" />` : `<span class="resource-card__icon">${rpagIcon(group.name, 26, group.name)}</span>`}
       <h3>${escapeHtml(group.name)}</h3>
       <p class="cultural-group-card__desc">${escapeHtml(group.description || 'A cultural group of the Office of Culture and Arts.')}</p>
       ${group.slogan ? `<p class="cultural-group-card__slogan">"${escapeHtml(group.slogan)}"</p>` : ''}

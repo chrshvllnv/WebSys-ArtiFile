@@ -57,7 +57,7 @@ export function render() {
               </span>
             </button>
             <button type="button" class="demo-account" data-email="cultureandarts.alangilan@g.batstate-u.edu.ph" data-password="ChangeThisStrongPassword123!" aria-label="Fill admin demo credentials">
-              ${icon('shield', 18)}
+              ${icon('clipboardList', 18)}
               <span>
                 <strong>Admin</strong>
                 <small>cultureandarts.alangilan@g.batstate-u.edu.ph</small>

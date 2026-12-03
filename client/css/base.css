@@ -187,6 +187,19 @@ textarea { resize: vertical; }
 .avatar--sm { width: 34px; height: 34px; border-radius: 10px; font-size: 0.82rem; }
 .avatar--lg { width: 62px; height: 62px; border-radius: 18px; font-size: 1.2rem; }
 
+/* Role and RPAG identity avatars use the shared line-icon style instead of initials. */
+.avatar--role,
+.avatar--rpag {
+  background: rgba(122, 31, 43, 0.08);
+  color: var(--maroon-700);
+  border: 1px solid rgba(122, 31, 43, 0.16);
+}
+
+.avatar--role .icon,
+.avatar--rpag .icon {
+  display: block;
+}
+
 .brand-mark {
   width: 40px; height: 40px; border-radius: 12px; display: grid; place-content: center;
   background: var(--maroon-700); color: var(--white); font-weight: 800; font-size: 1.25rem; flex-shrink: 0;

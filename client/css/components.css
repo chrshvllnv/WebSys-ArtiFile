@@ -45,6 +45,24 @@
 .badge--success { background: var(--maroon-100); color: var(--maroon-700); }
 .badge--danger { background: var(--red-50); color: var(--danger); }
 
+/* Inline RPAG identity: line icon plus the standardized group name. */
+.rpag-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.rpag-tag .icon {
+  flex-shrink: 0;
+  color: var(--maroon-700);
+}
+
+.rpag-tag > span {
+  min-width: 0;
+}
+
 .alert {
   display: flex;
   align-items: flex-start;

@@ -26,6 +26,14 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
+.profile-card__avatar--rpag {
+  color: var(--white);
+}
+
+.profile-card__avatar--rpag .icon {
+  display: block;
+}
+
 .profile-card__identity h1 {
   font-size: 1.45rem;
   color: white;

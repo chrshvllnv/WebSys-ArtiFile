@@ -1,6 +1,6 @@
 import api from '../../core/api.js';
 import {
-  icon, escapeHtml, statusBadge, formatDate, formatBytes, toast, loadingState, emptyState, confirmModal
+  icon, escapeHtml, statusBadge, formatDate, formatBytes, toast, loadingState, emptyState, confirmModal, rpagIcon
 } from '../../core/ui.js';
 import { getCulturalGroupName } from '../../core/constants.js';
 
@@ -194,7 +194,7 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
   return `
   <article class="req-card req-card--wide" data-card="${item.key}">
     <div class="req-card__top">
-      <div class="req-card__icon">${icon('user', 22)}</div>
+      <div class="req-card__icon">${rpagIcon(groupName, 22)}</div>
       <div>${statusBadge(doc.status || 'NOT_SUBMITTED')}</div>
     </div>
     <h3>${escapeHtml(item.title)}</h3>
