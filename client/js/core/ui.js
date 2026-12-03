@@ -196,10 +196,25 @@ export function statusBadge(status) {
 export function toast(message, type = 'success') {
   const root = document.getElementById('toast-root');
   if (!root) return;
+
+  const toastTypes = ['success', 'error', 'warning', 'info'];
+  const safeType = toastTypes.includes(type) ? type : 'info';
+  const text = typeof message === 'string' ? message.trim() : String(message || '').trim();
+  const fallbackMessages = {
+    success: 'Operation completed successfully.',
+    error: 'Something went wrong. Please try again.',
+    warning: 'Please review this notice.',
+    info: 'ArtiFile has an update for you.'
+  };
   const item = document.createElement('div');
-  item.className = `toast toast--${type}`;
-  const iconName = type === 'error' ? 'alert' : type === 'warning' ? 'info' : 'checkCircle';
-  item.innerHTML = `${icon(iconName, 18)}<span>${escapeHtml(message)}</span>`;
+  item.className = `toast toast--${safeType}`;
+  item.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
+  item.setAttribute('aria-live', safeType === 'error' ? 'assertive' : 'polite');
+  const iconName = safeType === 'error' ? 'alert'
+    : safeType === 'warning' ? 'info'
+      : safeType === 'info' ? 'info' : 'checkCircle';
+  item.innerHTML = `${icon(iconName, 18)}<span></span>`;
+  item.querySelector('span').textContent = text || fallbackMessages[safeType];
   root.appendChild(item);
   window.setTimeout(() => {
     item.classList.add('toast--out');

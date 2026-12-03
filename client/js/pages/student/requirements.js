@@ -164,6 +164,22 @@ function checkField(name, label, checked = false) {
     </label>`;
 }
 
+function profileImageField(name, label, dataUrl) {
+  const preview = typeof dataUrl === 'string' && /^data:image\/(?:jpeg|png);base64,/i.test(dataUrl)
+    ? dataUrl
+    : '';
+  return `
+    <div class="profile-image-field">
+      <label class="field">
+        <span class="field__label">${escapeHtml(label)}</span>
+        <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" data-profile-image="${name}" />
+      </label>
+      <img class="profile-image-preview profile-image-preview--${name}" data-image-preview="${name}" src="${escapeAttr(preview)}" alt="${escapeAttr(`${label} preview`)}" ${preview ? '' : 'hidden'} />
+      <input type="hidden" name="${name}" value="${escapeAttr(preview)}" />
+      <small class="muted" data-image-status="${name}">JPEG or PNG, up to 220 KB after optimization.</small>
+    </div>`;
+}
+
 function detailRow(group, index, columns, row = {}) {
   return `
     <tr data-row="${group}" data-index="${index}">
@@ -177,6 +193,8 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
   const hasFile = Boolean(doc.id && doc.fileName);
   const needsRevision = doc.status === 'REVISION_REQUIRED' || doc.status === 'REJECTED';
   const source = profileData && typeof profileData === 'object' ? profileData : {};
+  const idPhotoDataUrl = source.idPhotoDataUrl || '';
+  const signatureImageDataUrl = source.signatureImageDataUrl || '';
   const groupName = displayValue(
     getCulturalGroupName((studentProfile.culturalGroup && studentProfile.culturalGroup.name) || source.culturalGroup)
   );
@@ -265,6 +283,11 @@ function performerProfileCardHtml(item, studentProfile, profileData) {
         </table>
       </div>
 
+      <div class="profile-image-grid">
+      ${profileImageField('idPhotoDataUrl', '2x2 ID Picture', idPhotoDataUrl)}
+      ${profileImageField('signatureImageDataUrl', 'Signature Image', signatureImageDataUrl)}
+      </div>
+
       <div style="padding:16px 20px 0">
         ${checkField('certified', 'I certify that the information provided is true and correct.', Boolean(source.certified))}
         ${inputField('Signature over Printed Name of Performer/Member', 'signature', text('signature'))}
@@ -323,13 +346,112 @@ function collectProfileForm(form) {
     affiliations: rows('affiliations', ['position', 'organization', 'years']),
     certified: checked('certified'),
     signature: value('signature'),
-    dateSigned: value('dateSigned')
+    dateSigned: value('dateSigned'),
+    idPhotoDataUrl: value('idPhotoDataUrl'),
+    signatureImageDataUrl: value('signatureImageDataUrl')
   };
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('The selected image could not be read.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('The selected file is not a valid image.'));
+    image.src = dataUrl;
+  });
+}
+
+function canvasBlob(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('The selected image could not be optimized.'));
+    }, 'image/jpeg', quality);
+  });
+}
+
+async function optimizeProfileImage(file, imageField) {
+  if (!['image/jpeg', 'image/png'].includes(file.type)) {
+    throw new Error('Choose a JPEG or PNG image.');
+  }
+  if (!file.size || file.size > 12 * 1024 * 1024) {
+    throw new Error('Choose an image smaller than 12 MB.');
+  }
+
+  const image = await loadImage(await readFileAsDataUrl(file));
+  if (
+    image.naturalWidth > 8000 ||
+    image.naturalHeight > 8000 ||
+    image.naturalWidth * image.naturalHeight > 20000000
+  ) {
+    throw new Error('Choose an image with dimensions no larger than 8000 by 8000 pixels.');
+  }
+  const maxWidth = imageField === 'idPhotoDataUrl' ? 800 : 1200;
+  const maxHeight = imageField === 'idPhotoDataUrl' ? 800 : 320;
+  const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Image processing is unavailable in this browser.');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  let blob;
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    blob = await canvasBlob(canvas, Math.max(0.48, 0.88 - attempt * 0.07));
+    if (blob.size <= 220 * 1024) break;
+    if (attempt === 6) throw new Error('This image is too detailed to optimize. Please choose another image.');
+    canvas.width = Math.max(1, Math.round(canvas.width * 0.82));
+    canvas.height = Math.max(1, Math.round(canvas.height * 0.82));
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  }
+
+  return readFileAsDataUrl(blob);
 }
 
 function bindProfileForm(container, options) {
   const form = container.querySelector('[data-profile-form]');
   if (!form) return;
+
+  form.querySelectorAll('[data-profile-image]').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const field = input.dataset.profileImage;
+      const status = form.querySelector(`[data-image-status="${field}"]`);
+      const preview = form.querySelector(`[data-image-preview="${field}"]`);
+      const hidden = form.querySelector(`[name="${field}"]`);
+      if (status) status.textContent = 'Preparing image…';
+
+      try {
+        const dataUrl = await optimizeProfileImage(file, field);
+        hidden.value = dataUrl;
+        preview.src = dataUrl;
+        preview.hidden = false;
+        if (status) status.textContent = 'Image ready. It will be included in the generated profile.';
+      } catch (error) {
+        if (status) status.textContent = error.message;
+        toast(error.message, 'error');
+      } finally {
+        input.value = '';
+      }
+    });
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

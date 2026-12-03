@@ -4,13 +4,16 @@ import { navigate } from './router.js';
 import { toast } from './ui.js';
 
 export async function logout() {
+  let message = 'You have been logged out successfully.';
+  let type = 'success';
   try {
     await api.post('/auth/logout');
-  } catch (error) {
-    // Clear locally even if the server call fails.
+  } catch {
+    message = 'The server could not confirm logout. Your local session was cleared.';
+    type = 'warning';
   }
   clearMe();
-  toast('You have been logged out successfully.');
+  toast(message, type);
   await navigate('/login', { replace: true });
 }
 

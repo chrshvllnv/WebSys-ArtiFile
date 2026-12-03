@@ -1,5 +1,6 @@
 const { renderDocx } = require('./docx-template');
 const { dateText, normalizeProfile, NA } = require('./document-pdf');
+const { parseProfileImage } = require('./profile-images');
 
 function text(value) {
   if (value === undefined || value === null || value === NA) return '';
@@ -102,7 +103,31 @@ function generatePerformerProfileDocx(raw, student = {}) {
     values[`AFF_YEARS_${number}`] = text(row.years);
   });
 
-  return renderDocx('performers-profile.docx', values);
+  const images = [];
+  const photo = parseProfileImage(data.idPhotoDataUrl, '2x2 ID picture');
+  if (photo) {
+    images.push({
+      marker: '(Attach 2x2 picture here)',
+      name: 'Performer ID picture',
+      image: photo,
+      maxWidth: 2 * 914400,
+      maxHeight: 2 * 914400
+    });
+  }
+
+  const signature = parseProfileImage(data.signatureImageDataUrl, 'Signature image');
+  if (signature) {
+    images.push({
+      marker: '{{SIGNATURE}}',
+      name: 'Performer signature',
+      image: signature,
+      printedName: data.signature === NA ? '' : data.signature,
+      maxWidth: 1.42 * 914400,
+      maxHeight: 0.29 * 914400
+    });
+  }
+
+  return renderDocx('performers-profile.docx', values, images);
 }
 
 module.exports = { generateCertificateDocx, generatePerformerProfileDocx };

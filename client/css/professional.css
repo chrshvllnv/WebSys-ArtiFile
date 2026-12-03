@@ -1446,6 +1446,45 @@ a.cultural-group-card--link:focus-visible .cultural-group-card__link {
   padding: 0 20px;
 }
 
+.profile-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 16px 20px 0;
+}
+
+.profile-image-field {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.profile-image-field .field {
+  width: 100%;
+}
+
+.profile-image-preview {
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.profile-image-preview--idPhotoDataUrl {
+  width: 120px;
+  height: 120px;
+}
+
+.profile-image-preview--signatureImageDataUrl {
+  width: 220px;
+  height: 64px;
+}
+
+.profile-image-field small {
+  font-size: 0.78rem;
+}
+
 .profile-input-table {
   width: 100%;
   border-collapse: collapse;

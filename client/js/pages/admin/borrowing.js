@@ -209,7 +209,7 @@ async function saveBorrowing(item, m) {
   try {
     if (item) await api.put('/borrowing/' + item.id, payload); else await api.post('/borrowing', payload);
     m.close(); toast(item ? 'Borrowing transaction updated.' : 'Borrowing transaction saved.'); await loadTransactions();
-  } catch (error) { err.textContent = error.message; err.hidden = false; saveBtn.disabled = false; saveBtn.innerHTML = icon('check',15) + ' Save Transaction'; }
+  } catch (error) { toast(error.message, 'error'); err.textContent = error.message; err.hidden = false; saveBtn.disabled = false; saveBtn.innerHTML = icon('check',15) + ' Save Transaction'; }
 }
 
 function openStatusModal(item) {
@@ -238,7 +238,7 @@ function openReturnModal(item) {
     var payload = { actualReturnAt: m.element.querySelector('#br-date').value ? new Date(m.element.querySelector('#br-date').value).toISOString() : '', conditionUponReturn: m.element.querySelector('#br-cond').value, returnRemarks: m.element.querySelector('#br-remarks').value.trim() };
     if (!payload.actualReturnAt) { err.textContent = 'Actual return date and time is required.'; err.hidden = false; return; }
     const ok = await confirmModal({ title: 'Confirm Equipment Return', message: 'Confirm that the equipment has been returned? This action records the return confirmation.', confirmLabel: 'Confirm Return' }); if(!ok) return;
-    try { await api.post('/borrowing/' + item.id + '/return', payload); m.close(); toast('Equipment return confirmed.'); loadTransactions(); } catch(e){ err.textContent = e.message; err.hidden = false; }
+    try { await api.post('/borrowing/' + item.id + '/return', payload); m.close(); toast('Equipment return confirmed.'); loadTransactions(); } catch(e){ toast(e.message, 'error'); err.textContent = e.message; err.hidden = false; }
   });
 }
 

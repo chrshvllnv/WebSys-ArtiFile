@@ -486,6 +486,7 @@ textarea::placeholder {
 
 .toast {
   background: var(--paper);
+  color: var(--ink);
   border: 1px solid var(--warm-border);
   border-left: 3px solid var(--burgundy);
   border-radius: 8px;
@@ -495,6 +496,7 @@ textarea::placeholder {
 .toast--success { border-left-color: var(--burgundy); }
 .toast--error { border-left-color: var(--danger); }
 .toast--warning { border-left-color: var(--warning); }
+.toast--info { border-left-color: var(--info); }
 
 .notification-pill {
   background: var(--paper);

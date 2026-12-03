@@ -100,11 +100,14 @@ export function mount() {
     const rememberMe = form.rememberMe.checked;
 
     if (!email.endsWith(GSUITE_DOMAIN)) {
-      showError(`ArtiFile uses Batangas State University Google Workspace accounts. Please use your GSuite email (e.g. student${GSUITE_DOMAIN}).`);
+      const message = `ArtiFile uses Batangas State University Google Workspace accounts. Please use your GSuite email (e.g. student${GSUITE_DOMAIN}).`;
+      showError(message);
+      toast(message, 'error');
       return;
     }
     if (!pass) {
       showError('Please enter your password.');
+      toast('Please enter your password.', 'error');
       return;
     }
 
@@ -119,6 +122,7 @@ export function mount() {
       await navigate(next && next.startsWith('/') ? next : homePathFor(me), { replace: true });
     } catch (error) {
       showError(error.message);
+      toast(error.message, 'error');
       submit.disabled = false;
       submit.innerHTML = `${icon('lock', 17)} Sign in`;
     }

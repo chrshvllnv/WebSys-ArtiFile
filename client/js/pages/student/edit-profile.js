@@ -100,6 +100,7 @@ export async function mount() {
     } catch (error) {
       errorBox.textContent = error.message;
       errorBox.hidden = false;
+      toast(error.message, 'error');
       save.disabled = false;
       save.innerHTML = `${icon('check', 16)} Save changes`;
     }

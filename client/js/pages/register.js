@@ -129,6 +129,7 @@ export async function mount() {
       await navigate(homePathFor(me), { replace: true });
     } catch (error) {
       showError(error.message);
+      toast(error.message, 'error');
       submit.disabled = false;
       submit.innerHTML = `${icon('userAdd', 17)} Create Student Account`;
     }
