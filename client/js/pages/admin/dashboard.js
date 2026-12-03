@@ -51,7 +51,7 @@ export async function mount() {
         <section class="card">
           <div class="card__header"><div><h2>Applicants by RPAG</h2><p>Live counts from the database</p></div></div>
           <div class="table-wrap">
-            <table class="table">
+            <table class="table table--rpag">
               <thead><tr><th>RPAG</th><th>Total</th><th>Pending</th><th>Accepted</th><th>Rejected</th><th>Docs</th><th>Review</th><th>Revision</th><th>Incomplete</th></tr></thead>
               <tbody>
                 ${groups.length === 0
