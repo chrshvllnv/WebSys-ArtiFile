@@ -434,9 +434,9 @@ Set these Vercel project environment variables (Project Settings → Environment
 | `DATABASE_URL` | Yes | Must be a hosted PostgreSQL URL (Neon, Supabase, RDS, etc.). `127.0.0.1` will not work from Vercel. |
 | `JWT_SECRET` | Yes | Long random value used to sign session cookies. |
 | `SEED_ADMIN_EMAIL` | No | Defaults to `cultureandarts.alangilan@g.batstate-u.edu.ph`. |
-| `SEED_ADMIN_PASSWORD` | No | If omitted, the admin password shown on the login page is used when demo seeding is enabled. |
+| `SEED_ADMIN_PASSWORD` | No | If omitted while demo seeding is enabled, the seed's built-in demo password is used. |
 | `SEED_SAMPLE_DATA` | No | Set to `true` to create the sample student. Defaults to disabled so production only contains real accounts. |
-| `RESET_DEMO_PASSWORDS` | No | Set to `true` for one deploy to restore the published demo passwords, then remove it. |
+| `RESET_DEMO_PASSWORDS` | No | Set to `true` for one deploy to restore the seed's built-in demo passwords, then remove it. |
 | `CLIENT_ORIGIN` | No | Optional custom domain(s). Same-origin `/api` requests work without it. |
 | `GSUITE_DOMAIN` | No | Defaults to `@g.batstate-u.edu.ph`. |
 

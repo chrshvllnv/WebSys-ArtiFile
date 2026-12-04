@@ -45,20 +45,6 @@ export function render() {
           <button class="btn btn--primary btn--block" type="submit" id="submit-btn">${icon('lock', 17)} Sign in</button>
         </form>
 
-        <div class="demo-accounts">
-          <div class="demo-accounts__title">${icon('info', 16)} <span>Seeded demo account</span></div>
-          <div class="demo-accounts__grid">
-            <button type="button" class="demo-account" data-email="cultureandarts.alangilan@g.batstate-u.edu.ph" data-password="ChangeThisStrongPassword123!" aria-label="Fill admin demo credentials">
-              ${icon('clipboardList', 18)}
-              <span>
-                <strong>Admin</strong>
-                <small>cultureandarts.alangilan@g.batstate-u.edu.ph</small>
-                <small>ChangeThisStrongPassword123!</small>
-              </span>
-            </button>
-          </div>
-        </div>
-
         <p class="auth-card__footer">No account yet? <a href="/register" data-link>Register as a student applicant</a></p>
       </div>
     </div>
@@ -72,16 +58,6 @@ export function mount() {
   const forgot = document.getElementById('forgot-btn');
 
   bindPasswordToggles(document);
-
-  document.querySelectorAll('.demo-account').forEach((button) => {
-    button.addEventListener('click', () => {
-      form.email.value = button.dataset.email;
-      form.password.value = button.dataset.password;
-      errorBox.hidden = true;
-      form.email.focus();
-      toast('Demo credentials filled. Click Sign in to continue.');
-    });
-  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

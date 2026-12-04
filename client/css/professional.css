@@ -346,76 +346,6 @@
   font-size: 0.98rem;
 }
 
-.demo-accounts {
-  margin-top: 18px;
-  padding: 14px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 12px;
-  background: var(--surface-muted);
-}
-
-.demo-accounts__title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--maroon-800);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.demo-accounts__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.demo-account {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--white);
-  color: var(--ink);
-  text-align: left;
-}
-
-.demo-account:hover {
-  border-color: var(--maroon-600);
-  background: var(--maroon-100);
-}
-
-.demo-account .icon {
-  margin-top: 2px;
-  color: var(--maroon-700);
-}
-
-.demo-account span {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.demo-account strong {
-  font-size: 0.85rem;
-}
-
-.demo-account small {
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-}
-
-.demo-account small:last-child {
-  color: var(--maroon-700);
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-weight: 700;
-}
-
 .checkbox--terms {
   padding: 11px 13px;
   border: 1px solid var(--line);
@@ -1621,10 +1551,6 @@ a.cultural-group-card--link:focus-visible .cultural-group-card__link {
 
   .auth-card {
     padding: 24px;
-  }
-
-  .demo-accounts__grid {
-    grid-template-columns: 1fr;
   }
 }
 
