@@ -31,9 +31,7 @@ export async function mount() {
   await loadTransactions();
 }
 
-function fmtSeconds(seconds) { const s = Math.max(0, Number(seconds || 0)); return `${Math.floor(s / 60)}m ${s % 60}s`; }
 function badge(status) { const map = { RECORDED: 'info', RELEASED: 'warning', RETURNED: 'success', OVERDUE: 'danger' }; return `<span class="badge badge--${map[status] || 'neutral'}">${escapeHtml(status.replace(/_/g, ' '))}</span>`; }
-function targetBadge(achieved) { return achieved ? '<span class="badge badge--success">Within 5 minutes — Target Achieved</span>' : '<span class="badge badge--danger">More than 5 minutes — Target Not Achieved</span>'; }
 function summaryCard(iconName, label, value, tone, raw = false) { const display = raw ? escapeHtml(String(value ?? '—')) : Number(value || 0); return `<article class="summary-card summary-card--${tone}"><span class="summary-card__icon">${icon(iconName, 20)}</span><div><strong>${display}</strong><span>${escapeHtml(label)}</span></div></article>`; }
 
 async function loadTransactions() {
@@ -76,11 +74,11 @@ function renderPage(root, items, meta, summary) {
 
     <section class="card"><div class="card__header"><div><h2>Borrowing Records</h2><p>${meta.total} record(s)</p></div></div>
       <div style="padding:0 20px;">${filterHtml()}</div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Transaction ID</th><th>Borrower</th><th>Equipment</th><th>Qty</th><th>Approval Date</th><th>Recording Date</th><th>Recording Time</th><th>Expected Return</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Transaction ID</th><th>Borrower</th><th>Equipment</th><th>Qty</th><th>Approval Date</th><th>Recording Date</th><th>Expected Return</th><th>Status</th><th>Action</th></tr></thead><tbody>
         ${items.length ? items.map((item) => `<tr>
-          <td><strong>${escapeHtml(item.transactionCode)}</strong></td><td>${escapeHtml(item.borrowerName)}</td><td>${escapeHtml(item.equipmentName)}</td><td>${item.quantityBorrowed}</td><td>${formatDate(item.approvalAt)}</td><td>${formatDate(item.recordedAt)}</td><td>${fmtSeconds(item.recordingDurationSeconds)} ${targetBadge(item.targetAchieved)}</td><td>${formatDate(item.expectedReturnAt)}</td><td>${badge(item.status)}</td>
+          <td><strong>${escapeHtml(item.transactionCode)}</strong></td><td>${escapeHtml(item.borrowerName)}</td><td>${escapeHtml(item.equipmentName)}</td><td>${item.quantityBorrowed}</td><td>${formatDate(item.approvalAt)}</td><td>${formatDate(item.recordedAt)}</td><td>${formatDate(item.expectedReturnAt)}</td><td>${badge(item.status)}</td>
           <td><div class="table-actions"><button class="icon-btn" data-view="${item.id}" title="View" type="button">${icon('eye', 16)}</button><button class="icon-btn" data-edit="${item.id}" title="Edit" type="button" ${item.status === 'RETURNED' ? 'disabled' : ''}>${icon('edit', 16)}</button></div></td>
-        </tr>`).join('') : '<tr><td colspan="10" class="table__empty">No borrowing records found.</td></tr>'}
+        </tr>`).join('') : '<tr><td colspan="9" class="table__empty">No borrowing records found.</td></tr>'}
       </tbody></table></div>
       <div class="pagination"><button class="btn btn--ghost btn--xs" id="b-prev" ${meta.page <= 1 ? 'disabled' : ''} type="button">${icon('chevronLeft', 14)} Previous</button><span>Page ${meta.page} of ${Math.max(1, meta.totalPages)}</span><button class="btn btn--ghost btn--xs" id="b-next" ${meta.page >= meta.totalPages ? 'disabled' : ''} type="button">Next ${icon('chevronRight', 14)}</button></div>
     </section>`;
@@ -129,7 +127,6 @@ async function viewTransaction(id) {
         + '<article class="detail-card"><div><small>Released</small><strong>' + formatDateTime(item.releasedAt) + '</strong></div></article>'
         + '<article class="detail-card"><div><small>Expected Return</small><strong>' + formatDateTime(item.expectedReturnAt) + '</strong></div></article>'
         + '<article class="detail-card"><div><small>Recorded</small><strong>' + formatDateTime(item.recordedAt) + ' by ' + escapeHtml((item.recordedBy && item.recordedBy.email) || '—') + '</strong></div></article>'
-        + '<article class="detail-card"><div><small>Recording Time</small><strong>' + fmtSeconds(item.recordingDurationSeconds) + ' · ' + (item.targetAchieved ? 'Within 5 minutes — Target Achieved' : 'More than 5 minutes — Target Not Achieved') + '</strong></div></article>'
         + '<article class="detail-card"><div><small>Status</small><strong>' + escapeHtml(item.status) + '</strong></div></article>'
         + '</div>'
         + '<div class="feedback" style="margin-top:14px;"><strong>Purpose</strong><p>' + escapeHtml(item.purposeOfBorrowing) + '</p></div>'
@@ -180,7 +177,7 @@ function openForm(item) {
       + field('Initial Status', '<select id="bf-status" ' + (isEdit ? 'disabled' : '') + '><option value="RECORDED" ' + ((item ? item.status : 'RECORDED')==='RECORDED'?'selected':'') + '>Recorded</option><option value="RELEASED" ' + (item && item.status==='RELEASED'?'selected':'') + '>Released</option></select>')
       + '<div style="grid-column:1/-1;">' + field('Purpose of Borrowing *', '<textarea id="bf-purpose" rows="2" required>' + escapeHtml((item && item.purposeOfBorrowing) || '') + '</textarea>') + '</div>'
       + '<div style="grid-column:1/-1;">' + field('Additional Remarks', '<textarea id="bf-remarks" rows="2">' + escapeHtml((item && item.additionalRemarks) || '') + '</textarea>') + '</div>'
-      + '<div class="alert alert--info" style="grid-column:1/-1;margin:0;">' + icon('info',16) + ' <span>Transaction ID, recording date/time, recording duration, target result, and administrator account are captured automatically on save. Approval time should be the actual approval timestamp (actual measurement). Saving is allowed even if the 5-minute target is exceeded.</span></div>'
+      + '<div class="alert alert--info" style="grid-column:1/-1;margin:0;">' + icon('info',16) + ' <span>Transaction ID, recording date/time, and administrator account are captured automatically on save. Approval time should be the actual approval timestamp (actual measurement).</span></div>'
       + '<div id="bf-error" class="alert alert--error" style="grid-column:1/-1;margin:0;" hidden></div>'
       + '</form>',
     footer: '<button class="btn btn--ghost" data-modal-close type="button">Cancel</button><button class="btn btn--primary" id="bf-save" type="button">' + icon('check',15) + ' Save Transaction</button>'
@@ -203,7 +200,7 @@ async function saveBorrowing(item, m) {
   var required = ['borrowerName','borrowerIdNumber','departmentOrganization','contactInformation','equipmentName','equipmentAssetNumber','equipmentCategory','approvalAt','releasedAt','expectedReturnAt','purposeOfBorrowing'];
   for (var i=0;i<required.length;i++){ if(!payload[required[i]]) { err.textContent='Please complete all required fields.'; err.hidden=false; return; } }
   if (!payload.quantityBorrowed || payload.quantityBorrowed < 1) { err.textContent='Quantity must be at least 1.'; err.hidden=false; return; }
-  const ok = await confirmModal({ title: item ? 'Confirm Update' : 'Confirm Save Transaction', message: item ? 'Save changes to this borrowing transaction?' : 'Save this borrowing transaction? Recording date/time, duration, and administrator account will be captured automatically.', confirmLabel: item ? 'Save Changes' : 'Save Transaction' });
+  const ok = await confirmModal({ title: item ? 'Confirm Update' : 'Confirm Save Transaction', message: item ? 'Save changes to this borrowing transaction?' : 'Save this borrowing transaction? Recording date/time and administrator account will be captured automatically.', confirmLabel: item ? 'Save Changes' : 'Save Transaction' });
   if (!ok) return;
   var saveBtn = m.element.querySelector('#bf-save'); saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
   try {
@@ -244,7 +241,7 @@ function openReturnModal(item) {
 
 function exportCsv() {
   if (!lastItems.length) { toast('No records to export.', 'error'); return; }
-  const cols = ['transactionCode','borrowerName','borrowerIdNumber','departmentOrganization','contactInformation','equipmentName','equipmentAssetNumber','equipmentCategory','quantityBorrowed','conditionBeforeRelease','approvalAt','releasedAt','expectedReturnAt','purposeOfBorrowing','additionalRemarks','status','recordedAt','recordingDurationSeconds','targetAchieved','actualReturnAt','conditionUponReturn','returnRemarks'];
+  const cols = ['transactionCode','borrowerName','borrowerIdNumber','departmentOrganization','contactInformation','equipmentName','equipmentAssetNumber','equipmentCategory','quantityBorrowed','conditionBeforeRelease','approvalAt','releasedAt','expectedReturnAt','purposeOfBorrowing','additionalRemarks','status','recordedAt','actualReturnAt','conditionUponReturn','returnRemarks'];
   const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
   const lines = [cols.join(',')].concat(lastItems.map((i) => cols.map((c) => esc(i[c])).join(',')));
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
