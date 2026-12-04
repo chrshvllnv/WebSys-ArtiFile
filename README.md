@@ -512,12 +512,3 @@ If the admin demo password was changed in the database, add `RESET_DEMO_PASSWORD
 | `GET` | `/api/resources/cultural-groups` | Active cultural groups |
 | `GET` | `/api/resources/contact` | Contact settings from the database |
 
----
-
-## Notes
-
-- Private files are stored in `server/uploads` with randomized filenames. Original filenames are metadata only.
-- Uploads are validated by MIME type, extension, size limit, and magic bytes.
-- Document preview defaults to inline for PDF/images; `?download=1` forces attachment.
-- All dashboard statistics are computed with Prisma queries against PostgreSQL.
-- The two reference screenshots were not available in this session, so the student dashboard follows the written tab structure and design description. If the screenshots are provided later, the CSS can be adjusted for closer pixel matching without changing the backend.
