@@ -90,48 +90,10 @@ The setup below documents how this was achieved and how to reproduce it.
 
 ---
 
-## Current runtime on this machine
-
-The real database-backed system is running now:
-
-```text
-App:    http://localhost:5000
-Health: http://localhost:5000/api/health
-DB:     PostgreSQL 19.0 at 127.0.0.1:5432 / database "artifile"
-```
-
 ArtiFile uses the local PostgreSQL 19 Windows service (`postgresql-x64-19`). Its connection string is stored in gitignored `server\.env`. In this database-backed mode, every record is stored in PostgreSQL. An in-memory demo mode is also available when PostgreSQL is not configured.
-
-Mock accounts available on the sign-in page: click the admin account card to fill the form automatically. The sample student account is only created when `SEED_SAMPLE_DATA="true"` in `server\.env` and can be entered manually:
-
-| Role | Email | Password | Availability |
-| --- | --- | --- | --- |
-| Student | `sample.student@g.batstate-u.edu.ph` | `SamplePass123!` | Only when `SEED_SAMPLE_DATA="true"` |
-| Admin | `cultureandarts.alangilan@g.batstate-u.edu.ph` | `ChangeThisStrongPassword123!` | Always |
 
 You can also register a new student with any `@g.batstate-u.edu.ph` email. Public registration always creates a `STUDENT` account.
 
-## Run without a database (demo mode)
-
-Use demo mode when PostgreSQL is not installed or configured:
-
-```powershell
-cd "C:\Users\joeya\OneDrive\Desktop\artifile"
-.\run-demo.ps1
-```
-
-Or:
-
-```powershell
-cd "C:\Users\joeya\OneDrive\Desktop\artifile\server"
-npm run dev:demo
-```
-
-Open `http://localhost:5000`. The mock student/admin accounts listed above work here too. Any other `@g.batstate-u.edu.ph` email creates a new student account with the password you enter. Data resets when the demo server stops.
-
-> Stop one server before starting the other — demo mode and the real backend both use port `5000`.
-
----
 
 ## Design system
 
