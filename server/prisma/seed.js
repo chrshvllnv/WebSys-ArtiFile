@@ -4,14 +4,15 @@ const env = require('../src/config/env');
 
 const prisma = new PrismaClient();
 
-// The login page advertises these demo credentials. Seeding them by default
-// keeps the deployed Vercel app usable without manual database edits. Set
-// SEED_SAMPLE_DATA=false to opt out, and RESET_DEMO_PASSWORDS=true once to
-// restore the published passwords after they were changed.
+// The login page advertises these demo credentials. Sample data is opt-in so
+// production deployments only contain real accounts. Set
+// SEED_SAMPLE_DATA=true in local development to create the sample student, and
+// RESET_DEMO_PASSWORDS=true once to restore the published passwords after they
+// were changed.
 const DEMO_ADMIN_PASSWORD = 'ChangeThisStrongPassword123!';
 const DEMO_STUDENT_EMAIL = 'sample.student@g.batstate-u.edu.ph';
 const DEMO_STUDENT_PASSWORD = 'SamplePass123!';
-const demoMode = process.env.SEED_SAMPLE_DATA !== 'false';
+const demoMode = process.env.SEED_SAMPLE_DATA === 'true';
 const resetDemoPasswords = process.env.RESET_DEMO_PASSWORDS === 'true';
 
 const CULTURAL_GROUPS = [

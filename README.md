@@ -82,7 +82,7 @@ Verified so far:
 - Prisma schema validates (`npx prisma validate`)
 - Prisma migration created and applied (`npx prisma migrate dev --name init`)
 - Prisma Client generated (`npx prisma generate`)
-- Database seeded with admin, cultural groups, requirements, forms, manual, certificate, events, settings, and a sample student
+- Database seeded with admin, cultural groups, requirements, forms, manual, certificate, events, settings, and an optional sample student
 - Backend and frontend JavaScript syntax checks passed
 - End-to-end smoke test passed: login, GSuite rejection, RBAC, dashboards, applicant detail, upload, review, application acceptance, post-audition unlock, and version history
 
@@ -102,12 +102,12 @@ DB:     PostgreSQL 19.0 at 127.0.0.1:5432 / database "artifile"
 
 ArtiFile uses the local PostgreSQL 19 Windows service (`postgresql-x64-19`). Its connection string is stored in gitignored `server\.env`. In this database-backed mode, every record is stored in PostgreSQL. An in-memory demo mode is also available when PostgreSQL is not configured.
 
-Mock accounts are available on the sign-in page — click either account card to fill the form automatically:
+Mock accounts available on the sign-in page: click the admin account card to fill the form automatically. The sample student account is only created when `SEED_SAMPLE_DATA="true"` in `server\.env` and can be entered manually:
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Student | `sample.student@g.batstate-u.edu.ph` | `SamplePass123!` |
-| Admin | `cultureandarts.alangilan@g.batstate-u.edu.ph` | `ChangeThisStrongPassword123!` |
+| Role | Email | Password | Availability |
+| --- | --- | --- | --- |
+| Student | `sample.student@g.batstate-u.edu.ph` | `SamplePass123!` | Only when `SEED_SAMPLE_DATA="true"` |
+| Admin | `cultureandarts.alangilan@g.batstate-u.edu.ph` | `ChangeThisStrongPassword123!` | Always |
 
 You can also register a new student with any `@g.batstate-u.edu.ph` email. Public registration always creates a `STUDENT` account.
 
@@ -274,7 +274,7 @@ Seeded accounts:
 
 ```text
 Admin:   cultureandarts.alangilan@g.batstate-u.edu.ph / ChangeThisStrongPassword123!
-Student: sample.student@g.batstate-u.edu.ph           / SamplePass123!
+Student: sample.student@g.batstate-u.edu.ph           / SamplePass123!   (only when SEED_SAMPLE_DATA="true")
 ```
 
 Change the admin password in `server/.env` before seeding if you want a different value.
@@ -435,7 +435,7 @@ Set these Vercel project environment variables (Project Settings → Environment
 | `JWT_SECRET` | Yes | Long random value used to sign session cookies. |
 | `SEED_ADMIN_EMAIL` | No | Defaults to `cultureandarts.alangilan@g.batstate-u.edu.ph`. |
 | `SEED_ADMIN_PASSWORD` | No | If omitted, the admin password shown on the login page is used when demo seeding is enabled. |
-| `SEED_SAMPLE_DATA` | No | Defaults to `true`, which creates the sample student shown on the login page. |
+| `SEED_SAMPLE_DATA` | No | Set to `true` to create the sample student. Defaults to disabled so production only contains real accounts. |
 | `RESET_DEMO_PASSWORDS` | No | Set to `true` for one deploy to restore the published demo passwords, then remove it. |
 | `CLIENT_ORIGIN` | No | Optional custom domain(s). Same-origin `/api` requests work without it. |
 | `GSUITE_DOMAIN` | No | Defaults to `@g.batstate-u.edu.ph`. |
@@ -443,10 +443,10 @@ Set these Vercel project environment variables (Project Settings → Environment
 After deploying:
 
 1. Open `https://<your-deployment>/api/health` and confirm `{"success":true,...}`.
-2. Sign in with the student demo account: `sample.student@g.batstate-u.edu.ph` / `SamplePass123!`.
-3. Sign in with the admin account: `cultureandarts.alangilan@g.batstate-u.edu.ph` / `ChangeThisStrongPassword123!`.
+2. Sign in with the admin account: `cultureandarts.alangilan@g.batstate-u.edu.ph` / `ChangeThisStrongPassword123!`.
+3. If you enabled `SEED_SAMPLE_DATA=true`, sign in with the student demo account: `sample.student@g.batstate-u.edu.ph` / `SamplePass123!`.
 
-If either demo password was changed in the database, add `RESET_DEMO_PASSWORDS=true` in Vercel, redeploy once, then remove the variable and redeploy again.
+If the admin demo password was changed in the database, add `RESET_DEMO_PASSWORDS=true` in Vercel, redeploy once, then remove the variable and redeploy again.
 
 ---
 

@@ -46,16 +46,8 @@ export function render() {
         </form>
 
         <div class="demo-accounts">
-          <div class="demo-accounts__title">${icon('info', 16)} <span>Seeded demo accounts</span></div>
+          <div class="demo-accounts__title">${icon('info', 16)} <span>Seeded demo account</span></div>
           <div class="demo-accounts__grid">
-            <button type="button" class="demo-account" data-email="sample.student@g.batstate-u.edu.ph" data-password="SamplePass123!" aria-label="Fill student demo credentials">
-              ${icon('user', 18)}
-              <span>
-                <strong>Student</strong>
-                <small>sample.student@g.batstate-u.edu.ph</small>
-                <small>SamplePass123!</small>
-              </span>
-            </button>
             <button type="button" class="demo-account" data-email="cultureandarts.alangilan@g.batstate-u.edu.ph" data-password="ChangeThisStrongPassword123!" aria-label="Fill admin demo credentials">
               ${icon('clipboardList', 18)}
               <span>
